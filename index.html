@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STM32N6 Academy</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1117;color:#c9d1d9;min-height:100vh;display:flex;flex-direction:column}
+  header{background:#161b22;border-bottom:1px solid #30363d;padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100}
+  header h1{font-size:1.1rem;color:#58a6ff}
+  header .badge{background:#238636;color:white;font-size:0.65rem;padding:2px 8px;border-radius:12px;text-transform:uppercase;font-weight:700}
+  .container{display:flex;flex:1}
+  nav{width:260px;background:#161b22;border-right:1px solid #30363d;padding:16px 0;position:fixed;left:0;top:50px;height:calc(100vh - 50px);overflow-y:auto}
+  nav button{display:block;width:100%;text-align:left;padding:10px 20px;background:none;border:none;color:#8b949e;cursor:pointer;font-size:0.9rem;border-left:3px solid transparent;transition:all 0.15s}
+  nav button:hover{background:rgba(88,166,255,0.08);color:#c9d1d9}
+  nav button.active{color:#58a6ff;border-left-color:#58a6ff;background:rgba(88,166,255,0.12);font-weight:600}
+  nav .section-title{padding:16px 20px 6px;font-size:0.7rem;text-transform:uppercase;color:#8b949e;letter-spacing:1px;font-weight:700}
+  main{margin-left:260px;padding:24px 32px;max-width:900px;flex:1}
+  .page{display:none}
+  .page.active{display:block}
+  h2{color:#58a6ff;margin-bottom:16px;font-size:1.4rem;border-bottom:1px solid #30363d;padding-bottom:8px}
+  h3{color:#c9d1d9;margin:20px 0 10px;font-size:1.1rem}
+  h4{color:#58a6ff;margin:16px 0 8px;font-size:1rem}
+  p{line-height:1.7;margin-bottom:12px}
+  ul{margin:10px 0 16px 24px}
+  li{margin-bottom:6px}
+  code{background:#161b22;padding:2px 6px;border-radius:4px;font-family:'Consolas',monospace;color:#ff7b72;font-size:0.9em;border:1px solid #30363d}
+  pre{background:#010409;border:1px solid #30363d;border-radius:8px;padding:16px;overflow-x:auto;font-family:'Consolas',monospace;font-size:0.85rem;color:#e6edf3;margin:12px 0}
+  .highlight{background:rgba(88,166,255,0.15);border-left:3px solid #58a6ff;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0}
+  .warn-box{background:rgba(210,153,34,0.12);border-left:3px solid #d29922;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;color:#d29922}
+  .tip-box{background:rgba(35,134,54,0.12);border-left:3px solid #238636;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;color:#3fb950}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin:16px 0}
+  .card{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px}
+  .card h4{color:#58a6ff;margin-bottom:8px;font-size:1rem;margin-top:0}
+  .tag{display:inline-block;background:#30363d;color:#8b949e;font-size:0.75rem;padding:3px 10px;border-radius:12px;margin:4px 4px 0 0}
+  .btn{background:#58a6ff;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.85rem;margin:4px 4px 4px 0}
+  .btn:hover{opacity:0.9}
+  .btn.secondary{background:#161b22;border:1px solid #30363d;color:#c9d1d9}
+  .btn.danger{background:#da3633}
+  .metric{display:inline-flex;align-items:center;gap:6px;background:#161b22;border:1px solid #30363d;padding:6px 14px;border-radius:20px;font-family:'Consolas',monospace;font-size:0.85rem}
+  .metric .dot{width:8px;height:8px;border-radius:50%;background:#238636;display:inline-block}
+  .modbus-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.9rem}
+  .modbus-table th,.modbus-table td{border:1px solid #30363d;padding:10px;text-align:center}
+  .modbus-table th{background:#161b22;color:#58a6ff;font-weight:600}
+  .modbus-table td{font-family:'Consolas',monospace}
+  .packet-log{background:#010409;border:1px solid #30363d;border-radius:8px;padding:12px;font-family:'Consolas',monospace;font-size:0.8rem;color:#8b949e;max-height:200px;overflow-y:auto;white-space:pre-wrap}
+  .gauge-row{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}
+  .gauge{flex:1;min-width:140px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px;text-align:center}
+  .gauge-value{font-size:1.6rem;font-weight:700;color:#58a6ff;font-family:'Consolas',monospace}
+  .gauge-label{font-size:0.8rem;color:#8b949e;margin-top:4px}
+  .bar-chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:10px 0}
+  .bar{flex:1;background:#58a6ff;border-radius:3px 3px 0 0;min-height:2px;transition:height 0.5s;position:relative}
+  .bar-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:0.65rem;color:#8b949e}
+  .chart-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:16px}
+  .chart-box h4{margin-bottom:10px;font-size:0.95rem;color:#8b949e;margin-top:0}
+  .sim-box{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:20px;margin:12px 0}
+  .sim-value{font-size:2rem;font-weight:700;color:#58a6ff;font-family:'Consolas',monospace;margin:10px 0}
+  .svg-diagram{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:16px;margin:12px 0;text-align:center}
+  .svg-diagram svg{max-width:100%;height:auto}
+  .step-box{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin:8px 0;border-left:3px solid #58a6ff}
+  .step-box h5{color:#58a6ff;margin:0 0 6px 0;font-size:0.95rem}
+  .step-box p{margin:0;font-size:0.9rem}
+  footer{margin-left:260px;padding:20px 32px;border-top:1px solid #30363d;color:#8b949e;font-size:0.8rem;text-align:center}
+  @media(max-width:768px){nav{width:100%;position:relative;top:0;height:auto;border-right:none;border-bottom:1px solid #30363d}main,footer{margin-left:0}.grid-2,.grid-3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>STM32N6 Academy</h1>
+  <span class="badge">Offline</span>
+  <span style="margin-left:auto;font-size:0.8rem;color:#8b949e;">Curso completo embebido v2.0</span>
+</header>
+
+<div class="container">
+  <nav id="sidebar">
+    <div class="section-title">Curso</div>
+    <button class="active" onclick="showPage('home',this)">Inicio</button>
+    <button onclick="showPage('mod1',this)">Modulo 1: Fundamentos</button>
+    <button onclick="showPage('mod2',this)">Modulo 2: Sensores</button>
+    <button onclick="showPage('mod3',this)">Modulo 3: Comunicaciones</button>
+    <button onclick="showPage('mod4',this)">Modulo 4: Edge AI</button>
+    <div class="section-title">Laboratorio</div>
+    <button onclick="showPage('sim-sensores',this)">Simulador Sensores</button>
+    <button onclick="showPage('sim-modbus',this)">Simulador Modbus RTU</button>
+    <button onclick="showPage('dashboard',this)">Dashboard SCADA</button>
+  </nav>
+
+  <main>
+
+<!-- HOME -->
+<div id="home" class="page active">
+  <h2>Bienvenido a STM32N6 Academy</h2>
+  <p>Este curso te lleva desde los fundamentos del STM32N6 hasta aplicaciones avanzadas de <strong>Edge AI</strong> en entornos industriales. Todo el contenido esta embebido en este archivo: <strong>no necesitas internet ni servidor</strong>.</p>
+  <div class="svg-diagram">
+    <svg width="700" height="200" viewBox="0 0 700 200">
+      <rect x="20" y="60" width="140" height="80" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="90" y="95" text-anchor="middle" fill="#58a6ff" font-size="14" font-family="Consolas">Cortex-M55</text>
+      <text x="90" y="115" text-anchor="middle" fill="#8b949e" font-size="11">480 MHz + Helium</text>
+      <text x="90" y="130" text-anchor="middle" fill="#8b949e" font-size="11">TrustZone + FPU</text>
+      <rect x="190" y="60" width="140" height="80" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="260" y="95" text-anchor="middle" fill="#58a6ff" font-size="14" font-family="Consolas">Ethos-U55</text>
+      <text x="260" y="115" text-anchor="middle" fill="#8b949e" font-size="11">NPU 256 MAC/ciclo</text>
+      <text x="260" y="130" text-anchor="middle" fill="#8b949e" font-size="11">4 TOPS/W</text>
+      <rect x="360" y="20" width="140" height="50" rx="8" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="430" y="40" text-anchor="middle" fill="#d29922" font-size="12" font-family="Consolas">ADC 16-bit</text>
+      <text x="430" y="55" text-anchor="middle" fill="#8b949e" font-size="10">24 canales, 3.6 MSPS</text>
+      <rect x="360" y="80" width="140" height="50" rx="8" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="430" y="100" text-anchor="middle" fill="#d29922" font-size="12" font-family="Consolas">Comunicaciones</text>
+      <text x="430" y="115" text-anchor="middle" fill="#8b949e" font-size="10">CAN FD, Eth, USB, UART</text>
+      <rect x="360" y="140" width="140" height="50" rx="8" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="430" y="160" text-anchor="middle" fill="#d29922" font-size="12" font-family="Consolas">Memoria</text>
+      <text x="430" y="175" text-anchor="middle" fill="#8b949e" font-size="10">2MB Flash, 640KB SRAM</text>
+      <rect x="530" y="60" width="140" height="80" rx="8" fill="#161b22" stroke="#238636" stroke-width="2"/>
+      <text x="600" y="95" text-anchor="middle" fill="#238636" font-size="14" font-family="Consolas">Perifericos</text>
+      <text x="600" y="115" text-anchor="middle" fill="#8b949e" font-size="11">Timers, DMA, RTC</text>
+      <text x="600" y="130" text-anchor="middle" fill="#8b949e" font-size="11">GPIO, Watchdog</text>
+      <line x1="160" y1="100" x2="190" y2="100" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="330" y1="100" x2="360" y2="45" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="330" y1="100" x2="360" y2="105" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="330" y1="100" x2="360" y2="165" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="500" y1="45" x2="530" y2="100" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="500" y1="105" x2="530" y2="100" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="500" y1="165" x2="530" y2="100" stroke="#8b949e" stroke-width="1" stroke-dasharray="4"/>
+      <text x="350" y="10" text-anchor="middle" fill="#c9d1d9" font-size="16" font-weight="bold">Arquitectura STM32N6</text>
+    </svg>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Objetivo del curso</h4>
+      <p style="font-size:0.9rem;">Dominar el STM32N6 para aplicaciones de IIoT, vision artificial y control industrial usando herramientas accesibles y simuladores integrados.</p>
+    </div>
+    <div class="card">
+      <h4>Requisitos previos</h4>
+      <p style="font-size:0.9rem;">Conocimientos basicos de C/C++, electronica digital, conceptos de redes industriales y ganas de practicar con los simuladores incluidos.</p>
+    </div>
+  </div>
+  <h3>Ruta de aprendizaje recomendada</h3>
+  <div class="highlight">
+    <strong>Modulo 1 (Fundamentos)</strong> -> <strong>Modulo 2 (Sensores)</strong> -> <strong>Modulo 3 (Comunicaciones)</strong> -> <strong>Modulo 4 (Edge AI)</strong><br><br>
+    Cada modulo incluye teoria detallada, diagramas, codigo de ejemplo, ejercicios practicos y laboratorios con simuladores. Los laboratorios te permiten experimentar <strong>sin hardware fisico</strong>.
+  </div>
+  <h3>Caracteristicas del STM32N6</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4>Procesamiento</h4>
+      <span class="tag">Cortex-M55</span>
+      <span class="tag">Helium</span>
+      <span class="tag">480 MHz</span>
+      <p style="font-size:0.85rem;margin-top:8px;">Nucleo de alto rendimiento con extension vectorial Helium para DSP y ML acelerado.</p>
+    </div>
+    <div class="card">
+      <h4>IA en el Edge</h4>
+      <span class="tag">Ethos-U55</span>
+      <span class="tag">256 MAC</span>
+      <span class="tag">4 TOPS/W</span>
+      <p style="font-size:0.85rem;margin-top:8px;">NPU integrada para inferencia de redes neuronales con eficiencia energetica extrema.</p>
+    </div>
+    <div class="card">
+      <h4>Conectividad</h4>
+      <span class="tag">CAN FD</span>
+      <span class="tag">Ethernet</span>
+      <span class="tag">USB OTG</span>
+      <p style="font-size:0.85rem;margin-top:8px;">Interfaz completa para automatizacion industrial, automocion y IoT.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODULO 1 -->
+<div id="mod1" class="page">
+  <h2>Modulo 1: Fundamentos del STM32N6</h2>
+  <p>En este modulo construiremos los cimientos: arquitectura del Cortex-M55, arbol de relojes, configuracion de GPIO, NVIC, modos de bajo consumo y tu primer programa con el LED parpadeante.</p>
+  <h3>1.1 Mapa de memoria y organizacion</h3>
+  <p>El STM32N6 organiza su memoria en regiones bien definidas. Comprender este mapa es esencial para debug, linker scripts y acceso directo a perifericos.</p>
+  <div class="svg-diagram">
+    <svg width="600" height="320" viewBox="0 0 600 320">
+      <text x="300" y="20" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Mapa de Memoria STM32N6</text>
+      <rect x="150" y="30" width="300" height="30" fill="#da3633" opacity="0.3" stroke="#da3633" stroke-width="1"/>
+      <text x="300" y="50" text-anchor="middle" fill="#da3633" font-size="12" font-family="Consolas">0x0000_0000 - 0x1FFF_FFFF : Flash (2 MB)</text>
+      <rect x="150" y="65" width="300" height="30" fill="#58a6ff" opacity="0.3" stroke="#58a6ff" stroke-width="1"/>
+      <text x="300" y="85" text-anchor="middle" fill="#58a6ff" font-size="12" font-family="Consolas">0x2000_0000 - 0x2009_FFFF : SRAM (640 KB)</text>
+      <rect x="150" y="100" width="300" height="25" fill="#d29922" opacity="0.3" stroke="#d29922" stroke-width="1"/>
+      <text x="300" y="117" text-anchor="middle" fill="#d29922" font-size="11" font-family="Consolas">0x4000_0000 - 0x5FFF_FFFF : Perifericos APB/AHB</text>
+      <rect x="150" y="130" width="300" height="25" fill="#238636" opacity="0.3" stroke="#238636" stroke-width="1"/>
+      <text x="300" y="147" text-anchor="middle" fill="#238636" font-size="11" font-family="Consolas">0xE000_0000 - 0xE00F_FFFF : Cortex-M55 Interno (NVIC, SysTick)</text>
+      <rect x="150" y="160" width="300" height="25" fill="#a371f7" opacity="0.3" stroke="#a371f7" stroke-width="1"/>
+      <text x="300" y="177" text-anchor="middle" fill="#a371f7" font-size="11" font-family="Consolas">0xE010_0000 - : Ethos-U55 NPU (registros de control)</text>
+      <text x="300" y="210" text-anchor="middle" fill="#8b949e" font-size="12">SRAM dividida en:</text>
+      <rect x="150" y="220" width="100" height="25" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="200" y="237" text-anchor="middle" fill="#8b949e" font-size="10">SRAM1 (192KB)</text>
+      <rect x="260" y="220" width="100" height="25" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="310" y="237" text-anchor="middle" fill="#8b949e" font-size="10">SRAM2 (192KB)</text>
+      <rect x="370" y="220" width="100" height="25" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="420" y="237" text-anchor="middle" fill="#8b949e" font-size="10">SRAM3 (256KB)</text>
+      <text x="300" y="275" text-anchor="middle" fill="#8b949e" font-size="11">SRAM2 puede retener datos en STOP2. SRAM3 es para Ethos-U55.</text>
+    </svg>
+  </div>
+  <div class="tip-box">
+    <strong>Tip:</strong> En aplicaciones de bajo consumo, coloca tus datos criticos en SRAM2. En aplicaciones de ML, reserva SRAM3 exclusivamente para el modelo y los tensores de la NPU.
+  </div>
+  <h3>1.2 Arquitectura del Cortex-M55</h3>
+  <p>El STM32N6 utiliza el nucleo <strong>ARM Cortex-M55</strong>, el primer procesador M-profile con soporte para la extension vectorial <strong>Helium</strong> (M-Profile Vector Extension). Esto permite acelerar operaciones de DSP y aprendizaje automatico sin consumo adicional de energia.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Pipeline y ejecucion</h4>
+      <ul style="font-size:0.9rem;">
+        <li>Pipeline de <strong>4 etapas</strong> con prediccion de saltos de 2-bit</li>
+        <li>Ejecucion <strong>in-order</strong> con dual-issue limitado</li>
+        <li>Branch target buffer (BTB) de 64 entradas</li>
+        <li>Return stack de 8 niveles</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Extension Helium</h4>
+      <ul style="font-size:0.9rem;">
+        <li>Registros vectoriales de <strong>128 bits</strong> (Q0-Q7)</li>
+        <li>Operaciones SIMD sobre enteros de 8/16/32 bits</li>
+        <li>Multiplicacion vectorial acumulada (VMLA)</li>
+        <li>Instrucciones de activacion (tanh, sigmoid aproximadas)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="highlight">
+    <strong>Caracteristicas clave del Cortex-M55:</strong>
+    <ul>
+      <li>Pipeline de 4 etapas con prediccion de saltos</li>
+      <li>Unidad Helium para operaciones SIMD de 128 bits</li>
+      <li>TrustZone para aplicaciones seguras (Secure/Non-secure)</li>
+      <li>FPU de precision simple y doble (IEEE 754 compliant)</li>
+      <li>MPU (Memory Protection Unit) con 8 regiones</li>
+      <li>NVIC con hasta 480 interrupciones y 16 niveles de prioridad</li>
+    </ul>
+  </div>
+  <h3>1.3 Arbol de relojes (Clock Tree)</h3>
+  <p>El reloj es el corazon de cualquier microcontrolador. Configurarlo mal implica perifericos que no funcionan, comunicaciones con errores de baudrate o consumo excesivo.</p>
+  <div class="svg-diagram">
+    <svg width="650" height="280" viewBox="0 0 650 280">
+      <text x="325" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Clock Tree STM32N6</text>
+      <rect x="20" y="40" width="100" height="30" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="70" y="60" text-anchor="middle" fill="#58a6ff" font-size="11">HSE 8-48 MHz</text>
+      <rect x="20" y="80" width="100" height="30" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="70" y="100" text-anchor="middle" fill="#58a6ff" font-size="11">HSI 16 MHz</text>
+      <rect x="20" y="120" width="100" height="30" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="70" y="140" text-anchor="middle" fill="#58a6ff" font-size="11">MSI 100 kHz-48M</text>
+      <rect x="20" y="160" width="100" height="30" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="70" y="180" text-anchor="middle" fill="#58a6ff" font-size="11">LSE 32.768 kHz</text>
+      <rect x="180" y="80" width="100" height="50" rx="4" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="230" y="100" text-anchor="middle" fill="#d29922" font-size="12" font-weight="bold">PLL</text>
+      <text x="230" y="118" text-anchor="middle" fill="#8b949e" font-size="10">VCO x N / M</text>
+      <rect x="340" y="80" width="100" height="50" rx="4" fill="#161b22" stroke="#238636" stroke-width="2"/>
+      <text x="390" y="100" text-anchor="middle" fill="#238636" font-size="12" font-weight="bold">SYSCLK</text>
+      <text x="390" y="118" text-anchor="middle" fill="#8b949e" font-size="10">max 480 MHz</text>
+      <rect x="500" y="40" width="120" height="30" rx="4" fill="#161b22" stroke="#a371f7" stroke-width="1"/>
+      <text x="560" y="58" text-anchor="middle" fill="#a371f7" font-size="11">AHB (HCLK) /1..512</text>
+      <rect x="500" y="80" width="120" height="30" rx="4" fill="#161b22" stroke="#a371f7" stroke-width="1"/>
+      <text x="560" y="98" text-anchor="middle" fill="#a371f7" font-size="11">APB1 (PCLK1) /1..16</text>
+      <rect x="500" y="120" width="120" height="30" rx="4" fill="#161b22" stroke="#a371f7" stroke-width="1"/>
+      <text x="560" y="138" text-anchor="middle" fill="#a371f7" font-size="11">APB2 (PCLK2) /1..16</text>
+      <rect x="500" y="160" width="120" height="30" rx="4" fill="#161b22" stroke="#a371f7" stroke-width="1"/>
+      <text x="560" y="178" text-anchor="middle" fill="#a371f7" font-size="11">APB3 (PCLK3) /1..16</text>
+      <line x1="120" y1="55" x2="180" y2="95" stroke="#8b949e" stroke-width="1"/>
+      <line x1="120" y1="95" x2="180" y2="105" stroke="#8b949e" stroke-width="1"/>
+      <line x1="120" y1="135" x2="180" y2="115" stroke="#8b949e" stroke-width="1"/>
+      <line x1="280" y1="105" x2="340" y2="105" stroke="#d29922" stroke-width="2"/>
+      <line x1="440" y1="95" x2="500" y2="55" stroke="#8b949e" stroke-width="1"/>
+      <line x1="440" y1="105" x2="500" y2="95" stroke="#8b949e" stroke-width="1"/>
+      <line x1="440" y1="105" x2="500" y2="135" stroke="#8b949e" stroke-width="1"/>
+      <line x1="440" y1="115" x2="500" y2="175" stroke="#8b949e" stroke-width="1"/>
+      <text x="560" y="210" text-anchor="middle" fill="#8b949e" font-size="10">APB1: TIM2-5, SPI2-3, USART2-3, I2C1-3</text>
+      <text x="560" y="225" text-anchor="middle" fill="#8b949e" font-size="10">APB2: TIM1, SPI1, USART1, ADC1</text>
+      <text x="560" y="240" text-anchor="middle" fill="#8b949e" font-size="10">AHB: DMA, GPIO, CRC, Flash</text>
+    </svg>
+  </div>
+  <p>Para alcanzar los 480 MHz tipicos:</p>
+  <ol style="margin:10px 0 16px 24px;">
+    <li>Conectar HSE de 8 MHz al oscilador principal</li>
+    <li>Configurar PLL: M=1, N=60, P=1 (8MHz * 60 / 1 = 480 MHz)</li>
+    <li>Seleccionar PLL como fuente de SYSCLK</li>
+    <li>Configurar AHB prescaler = 1 (HCLK = 480 MHz)</li>
+    <li>Configurar APB1/2/3 prescaler = 4 (PCLK = 120 MHz)</li>
+  </ol>
+  <pre>// Configuracion de reloj a 480 MHz con HSE 8MHz
+void SystemClock_Config(void) {
+    RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+    RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+
+    RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
+    RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+    RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+    RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
+    RCC_OscInitStruct.PLL.PLLM = 1;
+    RCC_OscInitStruct.PLL.PLLN = 60;
+    RCC_OscInitStruct.PLL.PLLP = 1;
+    RCC_OscInitStruct.PLL.PLLQ = 2;
+    RCC_OscInitStruct.PLL.PLLR = 2;
+    HAL_RCC_OscConfig(&RCC_OscInitStruct);
+
+    RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+                                  |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+    RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+    RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+    RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
+    RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV4;
+    HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_5);
+}</pre>
+  <h3>1.4 GPIO: mucho mas que encender un LED</h3>
+  <p>Los GPIO del STM32N6 tienen caracteristicas avanzadas que muchos desarrolladores ignoran: velocidad configurable, pull-up/pull-down internos, modo analogico con desconexion digital, y salidas de drenaje abierto para I2C.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Modos de operacion GPIO</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Input:</strong> Floating, Pull-up, Pull-down, Analog</li>
+        <li><strong>Output:</strong> Push-Pull, Open-Drain</li>
+        <li><strong>Alternate Function:</strong> Mapeo a perifericos (UART, SPI, TIM)</li>
+        <li><strong>Analog:</strong> Desconecta el buffer digital para reducir ruido en ADC</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Velocidades de salida</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Low:</strong> 2 MHz - bajo consumo, menos EMI</li>
+        <li><strong>Medium:</strong> 10 MHz - balance general</li>
+        <li><strong>High:</strong> 50 MHz - comunicaciones rapidas</li>
+        <li><strong>Very High:</strong> 120 MHz - Ethernet, USB, alta frecuencia</li>
+      </ul>
+    </div>
+  </div>
+  <h3>1.5 Primer programa: LED Parpadeante con HAL</h3>
+  <pre>// main.c - LED Parpadeante STM32N6
+#include "stm32n6xx_hal.h"
+
+void SystemClock_Config(void);
+static void MX_GPIO_Init(void);
+
+int main(void) {
+    HAL_Init();
+    SystemClock_Config();
+    MX_GPIO_Init();
+
+    while (1) {
+        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+        HAL_Delay(500);  // 500 ms
+    }
+}
+
+static void MX_GPIO_Init(void) {
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    GPIO_InitStruct.Pin = GPIO_PIN_5;
+    GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+}</pre>
+  <div class="warn-box">
+    <strong>Nota critica:</strong> En el STM32N6 los registros GPIO tienen proteccion de escritura. Es <strong>obligatorio</strong> habilitar el reloj del periferico (RCC) antes de configurar los pines. Si olvidas <code>__HAL_RCC_GPIOx_CLK_ENABLE()</code>, la configuracion se ignora silenciosamente.
+  </div>
+  <h3>1.6 NVIC y manejo de interrupciones</h3>
+  <p>El Nested Vectored Interrupt Controller (NVIC) gestiona hasta 480 interrupciones con 16 niveles de prioridad. Entender la prioridad es crucial para sistemas de tiempo real.</p>
+  <pre>// Configurar interrupcion externa en PA0 (boton)
+void MX_EXTI0_Init(void) {
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    GPIO_InitStruct.Pin = GPIO_PIN_0;
+    GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+    GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+
+    HAL_NVIC_SetPriority(EXTI0_IRQn, 2, 0);
+    HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+}
+
+void EXTI0_IRQHandler(void) {
+    HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_0);
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+    if (GPIO_Pin == GPIO_PIN_0) {
+        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_5);
+    }
+}</pre>
+  <h3>1.7 Modos de bajo consumo</h3>
+  <p>El STM32N6 ofrece varios modos de bajo consumo para aplicaciones con bateria:</p>
+  <ul>
+    <li><strong>Sleep:</strong> CPU detenida, perifericos activos. Despierta por cualquier interrupcion.</li>
+    <li><strong>Stop0/1/2:</strong> CPU y reloj principal detenidos. SRAM1/2/3 pueden retenerse. Despierta por EXTI, RTC, o algunos perifericos.</li>
+    <li><strong>Standby:</strong> Todo apagado excepto RTC y backup domain. Despierta por WKUP pin, RTC alarm, o reset.</li>
+    <li><strong>Shutdown:</strong> Consumo minimo absoluto. Solo VBAT domain activo. Despierta por WKUP o reset.</li>
+  </ul>
+  <pre>// Entrar en Stop2 y despertar por RTC
+void enter_stop2(void) {
+    HAL_SuspendTick();
+    HAL_PWREx_EnterSTOP2Mode(PWR_STOPENTRY_WFI);
+    HAL_ResumeTick();
+    SystemClock_Config();
+}</pre>
+  <h3>1.8 Ejercicios propuestos</h3>
+  <div class="step-box">
+    <h5>Ejercicio 1: SOS en Morse</h5>
+    <p>Modifica el LED parpadeante para crear un patron SOS (... --- ...) en codigo Morse. Punto = 200ms ON, 200ms OFF. Raya = 600ms ON, 200ms OFF. Pausa entre letras = 600ms. Pausa entre palabras = 1400ms.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 2: Debounce por software</h5>
+    <p>Implementa un antirebote por software para el boton en PA0. Usa una maquina de estados con temporizador. Rechaza pulsos menores a 20ms.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 3: Medidor de frecuencia</h5>
+    <p>Usa un timer en modo Input Capture para medir la frecuencia de una senal cuadrada externa. Muestra el resultado por UART cada segundo.</p>
+  </div>
+</div>
+
+<!-- MODULO 2 -->
+<div id="mod2" class="page">
+  <h2>Modulo 2: Sensores y Adquisicion de Datos</h2>
+  <p>El STM32N6 incluye un <strong>ADC de 16 bits</strong> con hasta 24 canales externos, conversion simultanea y promedio por hardware. Este modulo cubre desde la fisica de la conversion hasta filtros digitales avanzados, calibracion y anti-aliasing.</p>
+  <h3>2.1 ADC de 16 bits: mas alla de la resolucion</h3>
+  <p>Un ADC de 16 bits teorico tiene 65536 niveles (LSB). Con referencia de 3.3V, cada LSB equivale a 50.35 uV. En la practica, el ENOB (Effective Number Of Bits) ronda los 13-14 bits debido a ruido termico, cuantizacion y interferencia.</p>
+  <div class="svg-diagram">
+    <svg width="600" height="200" viewBox="0 0 600 200">
+      <text x="300" y="20" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Rango y Resolucion ADC 16-bit (Vref=3.3V)</text>
+      <line x1="50" y1="100" x2="550" y2="100" stroke="#30363d" stroke-width="2"/>
+      <text x="50" y="120" text-anchor="middle" fill="#8b949e" font-size="11">0V</text>
+      <text x="550" y="120" text-anchor="middle" fill="#8b949e" font-size="11">3.3V</text>
+      <rect x="50" y="85" width="10" height="30" fill="#58a6ff" opacity="0.5"/>
+      <text x="55" y="80" text-anchor="middle" fill="#58a6ff" font-size="9">0</text>
+      <rect x="100" y="85" width="10" height="30" fill="#58a6ff" opacity="0.5"/>
+      <text x="105" y="80" text-anchor="middle" fill="#58a6ff" font-size="9">8191</text>
+      <rect x="200" y="85" width="10" height="30" fill="#58a6ff" opacity="0.5"/>
+      <text x="205" y="80" text-anchor="middle" fill="#58a6ff" font-size="9">16383</text>
+      <rect x="350" y="85" width="10" height="30" fill="#58a6ff" opacity="0.5"/>
+      <text x="355" y="80" text-anchor="middle" fill="#58a6ff" font-size="9">32767</text>
+      <rect x="500" y="85" width="10" height="30" fill="#58a6ff" opacity="0.5"/>
+      <text x="505" y="80" text-anchor="middle" fill="#58a6ff" font-size="9">65535</text>
+      <text x="300" y="160" text-anchor="middle" fill="#8b949e" font-size="11">1 LSB = 3.3V / 65536 = 50.35 uV</text>
+      <text x="300" y="175" text-anchor="middle" fill="#8b949e" font-size="11">ENOB tipico ~13.5 bits -> 0.4 mV de ruido RMS</text>
+    </svg>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Modos de conversion</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Single:</strong> Una conversion por trigger</li>
+        <li><strong>Continuous:</strong> Conversiones automaticas sin parar</li>
+        <li><strong>Scan:</strong> Recorre una lista de canales secuencialmente</li>
+        <li><strong>Injected:</strong> Conversiones de alta prioridad que interrumpen el scan</li>
+        <li><strong>Dual/Triple:</strong> Dos o tres ADC trabajando simultaneamente</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Tiempos de muestreo</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>1.5 ciclos:</strong> Fuentes de baja impedancia (&lt;1k)</li>
+        <li><strong>7.5 ciclos:</strong> Uso general, balance ruido/velocidad</li>
+        <li><strong>28.5 ciclos:</strong> Sensores con amplificador externo</li>
+        <li><strong>71.5 ciclos:</strong> Alta impedancia, condensadores grandes</li>
+        <li><strong>239.5 ciclos:</strong> Maxima precision, minimo ruido</li>
+      </ul>
+    </div>
+  </div>
+  <p>Configuracion tipica para lectura de un sensor analogico con DMA:</p>
+  <pre>// Configuracion ADC1 - Canal 0 (PA0) con DMA
+ADC_HandleTypeDef hadc1;
+DMA_HandleTypeDef hdma_adc1;
+
+#define ADC_BUFFER_SIZE 256
+uint16_t adc_buffer[ADC_BUFFER_SIZE];
+
+void MX_ADC1_Init(void) {
+    hadc1.Instance = ADC1;
+    hadc1.Init.Resolution = ADC_RESOLUTION_16B;
+    hadc1.Init.ScanConvMode = ADC_SCAN_DISABLE;
+    hadc1.Init.ContinuousConvMode = ENABLE;
+    hadc1.Init.NbrOfConversion = 1;
+    hadc1.Init.DMAContinuousRequests = ENABLE;
+    HAL_ADC_Init(&hadc1);
+
+    ADC_ChannelConfTypeDef sConfig = {0};
+    sConfig.Channel = ADC_CHANNEL_0;
+    sConfig.Rank = ADC_REGULAR_RANK_1;
+    sConfig.SamplingTime = ADC_SAMPLETIME_64CYCLES;
+    HAL_ADC_ConfigChannel(&hadc1, &sConfig);
+
+    hdma_adc1.Instance = DMA1_Channel1;
+    hdma_adc1.Init.Direction = DMA_PERIPH_TO_MEMORY;
+    hdma_adc1.Init.PeriphInc = DMA_PINC_DISABLE;
+    hdma_adc1.Init.MemInc = DMA_MINC_ENABLE;
+    hdma_adc1.Init.PeriphDataAlignment = DMA_PDATAALIGN_HALFWORD;
+    hdma_adc1.Init.MemDataAlignment = DMA_MDATAALIGN_HALFWORD;
+    hdma_adc1.Init.Mode = DMA_CIRCULAR;
+    hdma_adc1.Init.Priority = DMA_PRIORITY_HIGH;
+    HAL_DMA_Init(&hdma_adc1);
+
+    HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_buffer, ADC_BUFFER_SIZE);
+}</pre>
+  <h3>2.2 Sensor de temperatura LM35</h3>
+  <p>El LM35 entrega 10 mV por grado Celsius con una precision de +/- 0.5C a 25C. Con referencia de 3.3V y ADC de 16 bits:</p>
+  <div class="highlight">
+    <code>Temp (C) = (ADC_Value * 3300) / 65536 / 10</code><br><br>
+    <strong>Ejemplo:</strong> ADC = 19845 -> (19845 * 3300) / 65536 / 10 = 99.9 C
+  </div>
+  <div class="tip-box">
+    <strong>Calibracion:</strong> Los LM35 individuales tienen offsets de +/- 1C. Para precision industrial, implementa una calibracion de 2 puntos (0C con hielo fundente, 100C con vapor). Guarda offset y ganancia en EEPROM.
+  </div>
+  <h3>2.3 Sensor de distancia HC-SR04</h3>
+  <p>El HC-SR04 usa ultrasonido a 40 kHz. El STM32N6 mide el tiempo de ida y vuelta del pulso con un timer en modo Input Capture:</p>
+  <div class="svg-diagram">
+    <svg width="600" height="160" viewBox="0 0 600 160">
+      <text x="300" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Timing HC-SR04 con STM32N6</text>
+      <text x="50" y="45" fill="#58a6ff" font-size="11">PB0 (Trigger)</text>
+      <line x1="50" y1="55" x2="150" y2="55" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="150" y1="55" x2="150" y2="75" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="150" y1="75" x2="550" y2="75" stroke="#58a6ff" stroke-width="2"/>
+      <text x="100" y="50" fill="#58a6ff" font-size="10">10 us pulso</text>
+      <text x="50" y="105" fill="#d29922" font-size="11">PB1 (Echo)</text>
+      <line x1="50" y1="115" x2="200" y2="115" stroke="#d29922" stroke-width="2"/>
+      <line x1="200" y1="115" x2="200" y2="135" stroke="#d29922" stroke-width="2"/>
+      <line x1="200" y1="135" x2="450" y2="135" stroke="#d29922" stroke-width="2"/>
+      <line x1="450" y1="135" x2="450" y2="115" stroke="#d29922" stroke-width="2"/>
+      <line x1="450" y1="115" x2="550" y2="115" stroke="#d29922" stroke-width="2"/>
+      <text x="325" y="150" fill="#d29922" font-size="10">Ancho de pulso = tiempo de vuelo</text>
+      <text x="180" y="95" fill="#8b949e" font-size="10">~600 us delay</text>
+    </svg>
+  </div>
+  <pre>// Pseudo-codigo para HC-SR04 con Timer2 Input Capture
+float measure_distance_cm(void) {
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_SET);
+    delay_us(10);
+    HAL_GPIO_WritePin(GPIOB, GPIO_PIN_0, GPIO_PIN_RESET);
+
+    uint32_t t1 = capture_rising_edge(TIM2, TIM_CHANNEL_1);
+    uint32_t t2 = capture_falling_edge(TIM2, TIM_CHANNEL_1);
+
+    uint32_t pulse_ticks = t2 - t1;
+    return (float)pulse_ticks / 58.2f;
+}</pre>
+  <h3>2.4 IMU MPU6050 (I2C)</h3>
+  <p>El MPU6050 combina acelerometro de 3 ejes y giroscopio de 3 ejes en un solo chip. Se comunica por I2C a 400 kHz (Fast Mode).</p>
+  <pre>// Inicializar MPU6050
+void MPU6050_Init(void) {
+    uint8_t data;
+    data = 0x00;
+    HAL_I2C_Mem_Write(&hi2c1, 0xD0, 0x6B, 1, &data, 1, 100);
+    data = 0x00;
+    HAL_I2C_Mem_Write(&hi2c1, 0xD0, 0x1C, 1, &data, 1, 100);
+    data = 0x00;
+    HAL_I2C_Mem_Write(&hi2c1, 0xD0, 0x1B, 1, &data, 1, 100);
+}
+
+void MPU6050_Read(int16_t *ax, int16_t *ay, int16_t *az,
+                  int16_t *gx, int16_t *gy, int16_t *gz) {
+    uint8_t buffer[14];
+    HAL_I2C_Mem_Read(&hi2c1, 0xD0, 0x3B, 1, buffer, 14, 100);
+    *ax = (buffer[0] << 8) | buffer[1];
+    *ay = (buffer[2] << 8) | buffer[3];
+    *az = (buffer[4] << 8) | buffer[5];
+    *gx = (buffer[8] << 8) | buffer[9];
+    *gy = (buffer[10] << 8) | buffer[11];
+    *gz = (buffer[12] << 8) | buffer[13];
+}</pre>
+  <h3>2.5 Filtro digital: promedio movil y mas alla</h3>
+  <p>Para reducir ruido en lecturas industriales, el promedio movil es solo el comienzo. Existen filtros mas sofisticados:</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Promedio Movil (FIR)</h4>
+      <p style="font-size:0.85rem;">Simple, sin fase distorsionada, pero memoria O(N). Atenua ruido de alta frecuencia proporcionalmente a N.</p>
+    </div>
+    <div class="card">
+      <h4>Exponencial (IIR)</h4>
+      <p style="font-size:0.85rem;">Memoria O(1), respuesta rapida a cambios, pero introduce retardo de fase. Factor alpha controla suavizado.</p>
+    </div>
+    <div class="card">
+      <h4>Mediana</h4>
+      <p style="font-size:0.85rem;">Inmune a outliers (picos de ruido impulsivo). Ideal para entornos con conmutacion de motores.</p>
+    </div>
+    <div class="card">
+      <h4>Kalman (1D)</h4>
+      <p style="font-size:0.85rem;">Optimo para fusionar sensor + modelo dinamico. Predice y corrige en cada ciclo. Complejidad media.</p>
+    </div>
+  </div>
+  <pre>// Promedio movil con ventana circular
+#define FILTER_SIZE 16
+
+typedef struct {
+    uint16_t buffer[FILTER_SIZE];
+    uint8_t index;
+    uint32_t sum;
+} MovingAverageFilter;
+
+void MA_Init(MovingAverageFilter *f) {
+    memset(f, 0, sizeof(MovingAverageFilter));
+}
+
+uint16_t MA_Update(MovingAverageFilter *f, uint16_t new_sample) {
+    f->sum -= f->buffer[f->index];
+    f->buffer[f->index] = new_sample;
+    f->sum += new_sample;
+    f->index = (f->index + 1) % FILTER_SIZE;
+    return (uint16_t)(f->sum / FILTER_SIZE);
+}
+
+// Filtro exponencial (IIR de primer orden)
+float ExpFilter(float alpha, float prev, float new_val) {
+    return alpha * new_val + (1.0f - alpha) * prev;
+}</pre>
+  <div class="warn-box">
+    <strong>Tip industrial:</strong> En entornos con motores VFD o variadores, usa un <strong>filtro RC externo de 1 kHz</strong> de corte ademas del promedio digital para eliminar ruido de conmutacion. El filtro analogico actua como anti-aliasing antes del ADC.
+  </div>
+  <h3>2.6 Anti-aliasing y teorema de Nyquist</h3>
+  <p>El teorema de Nyquist-Shannon establece que la frecuencia de muestreo debe ser al menos el doble de la frecuencia maxima de la senal. Si muestreas una senal de 1 kHz a 1.5 kHz, apareceran alias indistinguibles de senales reales.</p>
+  <div class="svg-diagram">
+    <svg width="600" height="140" viewBox="0 0 600 140">
+      <text x="300" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Espectro y Aliasing</text>
+      <line x1="50" y1="80" x2="550" y2="80" stroke="#30363d" stroke-width="2"/>
+      <text x="50" y="100" fill="#8b949e" font-size="10">0 Hz</text>
+      <text x="300" y="100" fill="#8b949e" font-size="10">Fs/2 (Nyquist)</text>
+      <text x="550" y="100" fill="#8b949e" font-size="10">Fs</text>
+      <rect x="100" y="60" width="40" height="20" fill="#58a6ff" opacity="0.6"/>
+      <text x="120" y="55" text-anchor="middle" fill="#58a6ff" font-size="10">Senal real</text>
+      <rect x="460" y="60" width="40" height="20" fill="#da3633" opacity="0.6"/>
+      <text x="480" y="55" text-anchor="middle" fill="#da3633" font-size="10">Alias</text>
+      <text x="300" y="125" text-anchor="middle" fill="#8b949e" font-size="11">Filtro paso-bajo analogico antes del ADC: fc &lt; Fs/2</text>
+    </svg>
+  </div>
+  <p><strong>Solucion:</strong> Coloca un filtro paso-bajo analogico (RC activo o Sallen-Key) antes del ADC con frecuencia de corte &lt; Fs/2. Para Fs = 10 kHz, usa fc = 4 kHz con orden 2 o superior.</p>
+  <h3>2.7 Ejercicios propuestos</h3>
+  <div class="step-box">
+    <h5>Ejercicio 1: Termometro con calibracion</h5>
+    <p>Lee un LM35, aplica calibracion de 2 puntos (0C y 100C), filtra con promedio movil de 32 muestras, y envia por UART cada segundo con formato JSON: {"temp": 25.4, "raw": 19845}</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 2: Datalogger de vibracion</h5>
+    <p>Usa el MPU6050 para muestrear aceleracion a 1 kHz. Almacena 1024 muestras en buffer circular. Calcula RMS y envia por Modbus RTU cuando supera umbral.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 3: Sensor de nivel ultrasonico</h5>
+    <p>Implementa el HC-SR04 con compensacion de temperatura (la velocidad del sonido varia con la temperatura: v = 331.3 + 0.606*T m/s). Usa el LM35 para compensar.</p>
+  </div>
+</div>
+
+<!-- MODULO 3 -->
+<div id="mod3" class="page">
+  <h2>Modulo 3: Comunicaciones Industriales</h2>
+  <p>La conectividad es el corazon del IIoT. Este modulo cubre UART, I2C, SPI, CAN FD, Ethernet industrial, RS-485, Modbus RTU/TCP, y protocolos emergentes como LoRa. Cada protocolo se explica desde la capa fisica hasta la aplicacion.</p>
+  <h3>3.1 UART: el protocolo mas universal</h3>
+  <p>UART (Universal Asynchronous Receiver-Transmitter) es el protocolo mas basico y versatil. No requiere reloj compartido, usa start/stop bits para sincronizacion. La clave es acordar previamente: baudrate, bits de datos, paridad y bits de stop.</p>
+  <div class="svg-diagram">
+    <svg width="650" height="140" viewBox="0 0 650 140">
+      <text x="325" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Trama UART: 115200, 8N1</text>
+      <rect x="50" y="40" width="60" height="50" fill="#da3633" opacity="0.5" stroke="#da3633"/>
+      <text x="80" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">Start</text>
+      <text x="80" y="105" text-anchor="middle" fill="#da3633" font-size="10">0 (bajo)</text>
+      <rect x="120" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="150" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D0</text>
+      <text x="150" y="105" text-anchor="middle" fill="#58a6ff" font-size="10">Bit 0</text>
+      <rect x="190" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="220" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D1</text>
+      <text x="220" y="105" text-anchor="middle" fill="#58a6ff" font-size="10">Bit 1</text>
+      <rect x="260" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="290" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D2</text>
+      <rect x="330" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="360" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D3</text>
+      <rect x="400" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="430" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D4</text>
+      <rect x="470" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="500" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D5</text>
+      <rect x="540" y="40" width="60" height="50" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="570" y="70" text-anchor="middle" fill="#fff" font-size="12" font-family="Consolas">D6</text>
+      <text x="610" y="70" text-anchor="middle" fill="#8b949e" font-size="11">...D7 | Stop</text>
+      <text x="325" y="125" text-anchor="middle" fill="#8b949e" font-size="11">Tiempo por bit = 1/115200 = 8.68 us</text>
+    </svg>
+  </div>
+  <pre>// UART1 - 115200 baudios, 8N1, con DMA TX/RX
+UART_HandleTypeDef huart1;
+DMA_HandleTypeDef hdma_usart1_tx;
+DMA_HandleTypeDef hdma_usart1_rx;
+
+#define RX_BUFFER_SIZE 256
+uint8_t rx_buffer[RX_BUFFER_SIZE];
+
+void MX_USART1_UART_Init(void) {
+    huart1.Instance = USART1;
+    huart1.Init.BaudRate = 115200;
+    huart1.Init.WordLength = UART_WORDLENGTH_8B;
+    huart1.Init.StopBits = UART_STOPBITS_1;
+    huart1.Init.Parity = UART_PARITY_NONE;
+    huart1.Init.Mode = UART_MODE_TX_RX;
+    huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+    HAL_UART_Init(&huart1);
+    HAL_UART_Receive_DMA(&huart1, rx_buffer, RX_BUFFER_SIZE);
+}
+
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart) {
+    if (huart->Instance == USART1) {
+        process_uart_byte();
+    }
+}
+
+int _write(int file, char *ptr, int len) {
+    HAL_UART_Transmit(&huart1, (uint8_t*)ptr, len, HAL_MAX_DELAY);
+    return len;
+}</pre>
+  <h3>3.2 I2C: bus de dos hilos para sensores modernos</h3>
+  <p>I2C usa dos lineas: SDA (datos) y SCL (reloj). Soporta multiples maestros y esclavos en el mismo bus. Cada dispositivo tiene una direccion unica de 7 bits.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Caracteristicas I2C</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Standard:</strong> 100 kHz, pull-up 4.7k</li>
+        <li><strong>Fast Mode:</strong> 400 kHz, pull-up 1.5k</li>
+        <li><strong>Fast Mode+:</strong> 1 MHz, corriente 20mA</li>
+        <li><strong>Capacidad maxima bus:</strong> 400 pF</li>
+        <li><strong>Direccion:</strong> 7 bits + 1 bit R/W</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Direcciones comunes</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>BMP280:</strong> 0x76 o 0x77</li>
+        <li><strong>MPU6050:</strong> 0x68 o 0x69</li>
+        <li><strong>BME280:</strong> 0x76 o 0x77</li>
+        <li><strong>SSD1306 (OLED):</strong> 0x3C o 0x3D</li>
+        <li><strong>AT24C32 (EEPROM):</strong> 0x50-0x57</li>
+      </ul>
+    </div>
+  </div>
+  <pre>// Escaneo de dispositivos I2C en el bus
+void I2C_Scan(void) {
+    printf("Scanning I2C bus...\r\n");
+    uint8_t found = 0;
+    for (uint8_t addr = 0x01; addr < 0x7F; addr++) {
+        if (HAL_I2C_IsDeviceReady(&hi2c1, addr << 1, 2, 100) == HAL_OK) {
+            printf("Device found at 0x%02X\r\n", addr);
+            found++;
+        }
+    }
+    printf("Total devices: %d\r\n", found);
+}</pre>
+  <h3>3.3 SPI: velocidad para displays y memorias</h3>
+  <p>SPI usa 4 hilos: MOSI, MISO, SCK, CS. Es full-duplex y mucho mas rapido que I2C. El STM32N6 soporta hasta 60 MHz en SPI master. Ideal para TFT, SD cards, y memorias flash externas.</p>
+  <div class="highlight">
+    <strong>Modos SPI (CPOL, CPHA):</strong>
+    <ul>
+      <li><strong>Mode 0:</strong> CPOL=0, CPHA=0 - SCK idle bajo, muestreo en flanco ascendente. Usado por W25Q Flash, NRF24.</li>
+      <li><strong>Mode 3:</strong> CPOL=1, CPHA=1 - SCK idle alto, muestreo en flanco descendente. Usado por algunos displays.</li>
+    </ul>
+  </div>
+  <pre>// SPI1 a 30 MHz para W25Q128 Flash
+void MX_SPI1_Init(void) {
+    hspi1.Instance = SPI1;
+    hspi1.Init.Mode = SPI_MODE_MASTER;
+    hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+    hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+    hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+    hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+    hspi1.Init.NSS = SPI_NSS_SOFT;
+    hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_2;
+    hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+    HAL_SPI_Init(&hspi1);
+}</pre>
+  <h3>3.4 CAN FD: el estandar de la industria automotriz</h3>
+  <p>CAN FD (Flexible Data-rate) es la evolucion de CAN 2.0. Duplica la velocidad de datos hasta 8 Mbps y permite payloads de hasta 64 bytes. El STM32N6 integra 3 controladores CAN FD con soporte para TTCAN.</p>
+  <div class="svg-diagram">
+    <svg width="600" height="180" viewBox="0 0 600 180">
+      <text x="300" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Trama CAN FD vs CAN 2.0</text>
+      <text x="80" y="45" fill="#8b949e" font-size="12">CAN 2.0 (500 kbps)</text>
+      <rect x="50" y="55" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="70" y="72" text-anchor="middle" fill="#fff" font-size="9">SOF</text>
+      <rect x="95" y="55" width="50" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="120" y="72" text-anchor="middle" fill="#fff" font-size="9">ID 11b</text>
+      <rect x="150" y="55" width="30" height="25" fill="#d29922" opacity="0.5" stroke="#d29922"/>
+      <text x="165" y="72" text-anchor="middle" fill="#fff" font-size="9">RTR</text>
+      <rect x="185" y="55" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="205" y="72" text-anchor="middle" fill="#fff" font-size="9">DLC</text>
+      <rect x="230" y="55" width="120" height="25" fill="#238636" opacity="0.5" stroke="#238636"/>
+      <text x="290" y="72" text-anchor="middle" fill="#fff" font-size="9">DATA (0-8 bytes)</text>
+      <rect x="355" y="55" width="50" height="25" fill="#da3633" opacity="0.5" stroke="#da3633"/>
+      <text x="380" y="72" text-anchor="middle" fill="#fff" font-size="9">CRC 15b</text>
+      <rect x="410" y="55" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="430" y="72" text-anchor="middle" fill="#fff" font-size="9">ACK</text>
+      <rect x="455" y="55" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="475" y="72" text-anchor="middle" fill="#fff" font-size="9">EOF</text>
+      <text x="80" y="115" fill="#8b949e" font-size="12">CAN FD (2 Mbps data)</text>
+      <rect x="50" y="125" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="70" y="142" text-anchor="middle" fill="#fff" font-size="9">SOF</text>
+      <rect x="95" y="125" width="50" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="120" y="142" text-anchor="middle" fill="#fff" font-size="9">ID 29b</text>
+      <rect x="150" y="125" width="30" height="25" fill="#d29922" opacity="0.5" stroke="#d29922"/>
+      <text x="165" y="142" text-anchor="middle" fill="#fff" font-size="9">FDF</text>
+      <rect x="185" y="125" width="30" height="25" fill="#d29922" opacity="0.5" stroke="#d29922"/>
+      <text x="200" y="142" text-anchor="middle" fill="#fff" font-size="9">BRS</text>
+      <rect x="220" y="125" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="240" y="142" text-anchor="middle" fill="#fff" font-size="9">DLC</text>
+      <rect x="265" y="125" width="180" height="25" fill="#238636" opacity="0.5" stroke="#238636"/>
+      <text x="355" y="142" text-anchor="middle" fill="#fff" font-size="9">DATA (0-64 bytes) @ 2-8 Mbps</text>
+      <rect x="450" y="125" width="60" height="25" fill="#da3633" opacity="0.5" stroke="#da3633"/>
+      <text x="480" y="142" text-anchor="middle" fill="#fff" font-size="9">CRC 21b</text>
+      <rect x="515" y="125" width="40" height="25" fill="#58a6ff" opacity="0.5" stroke="#58a6ff"/>
+      <text x="535" y="142" text-anchor="middle" fill="#fff" font-size="9">ACK</text>
+      <text x="300" y="170" text-anchor="middle" fill="#8b949e" font-size="11">FDF = Flexible Data Format | BRS = Bit Rate Switch</text>
+    </svg>
+  </div>
+  <pre>// Configuracion CAN FD con filtros
+void MX_FDCAN1_Init(void) {
+    hfdcan1.Instance = FDCAN1;
+    hfdcan1.Init.ClockDivider = FDCAN_CLOCK_DIV1;
+    hfdcan1.Init.FrameFormat = FDCAN_FRAME_FD_BRS;
+    hfdcan1.Init.Mode = FDCAN_MODE_NORMAL;
+    hfdcan1.Init.AutoRetransmission = ENABLE;
+    hfdcan1.Init.TransmitPause = DISABLE;
+    hfdcan1.Init.ProtocolException = DISABLE;
+    hfdcan1.Init.NominalPrescaler = 1;
+    hfdcan1.Init.NominalSyncJumpWidth = 16;
+    hfdcan1.Init.NominalTimeSeg1 = 63;
+    hfdcan1.Init.NominalTimeSeg2 = 16;
+    hfdcan1.Init.DataPrescaler = 1;
+    hfdcan1.Init.DataSyncJumpWidth = 4;
+    hfdcan1.Init.DataTimeSeg1 = 15;
+    hfdcan1.Init.DataTimeSeg2 = 4;
+    hfdcan1.Init.StdFiltersNbr = 1;
+    hfdcan1.Init.ExtFiltersNbr = 0;
+    hfdcan1.Init.TxFifoQueueMode = FDCAN_TX_FIFO_OPERATION;
+    HAL_FDCAN_Init(&hfdcan1);
+
+    FDCAN_FilterTypeDef sFilterConfig;
+    sFilterConfig.IdType = FDCAN_STANDARD_ID;
+    sFilterConfig.FilterIndex = 0;
+    sFilterConfig.FilterType = FDCAN_FILTER_RANGE;
+    sFilterConfig.FilterConfig = FDCAN_FILTER_TO_RXFIFO0;
+    sFilterConfig.FilterID1 = 0x123;
+    sFilterConfig.FilterID2 = 0x123;
+    HAL_FDCAN_ConfigFilter(&hfdcan1, &sFilterConfig);
+
+    HAL_FDCAN_Start(&hfdcan1);
+    HAL_FDCAN_ActivateNotification(&hfdcan1, FDCAN_IT_RX_FIFO0_NEW_MESSAGE, 0);
+}</pre>
+  <h3>3.5 Modbus RTU: protocolo industrial por excelencia</h3>
+  <p>Modbus RTU es el protocolo de comunicacion industrial mas extendido del mundo. Opera sobre RS-485 (half-duplex, hasta 1200m) con maestro/esclavo. La trama usa CRC-16 (IBM) para integridad.</p>
+  <div class="highlight">
+    <strong>Estructura de trama Modbus RTU:</strong>
+    <ul>
+      <li><strong>Slave ID:</strong> 1 byte (1-247, 0 = broadcast)</li>
+      <li><strong>Function Code:</strong> 1 byte (0x01-0x6F)</li>
+      <li><strong>Data:</strong> N bytes (depende de funcion)</li>
+      <li><strong>CRC-16:</strong> 2 bytes (Lo primero, Hi despues)</li>
+    </ul>
+    <strong>Silencio entre tramas:</strong> 3.5 caracteres (ej: 3.5 * 1/9600 * 11 = 4.01 ms a 9600 baudios)
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Funciones comunes</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>0x01:</strong> Read Coils (salidas digitales)</li>
+        <li><strong>0x02:</strong> Read Discrete Inputs</li>
+        <li><strong>0x03:</strong> Read Holding Registers (16-bit)</li>
+        <li><strong>0x04:</strong> Read Input Registers</li>
+        <li><strong>0x05:</strong> Write Single Coil</li>
+        <li><strong>0x06:</strong> Write Single Register</li>
+        <li><strong>0x0F:</strong> Write Multiple Coils</li>
+        <li><strong>0x10:</strong> Write Multiple Registers</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Mapeo de direcciones</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Coils:</strong> 00001-09999 (R/W)</li>
+        <li><strong>Discrete Inputs:</strong> 10001-19999 (R)</li>
+        <li><strong>Input Registers:</strong> 30001-39999 (R)</li>
+        <li><strong>Holding Registers:</strong> 40001-49999 (R/W)</li>
+        <li><strong>Offset real:</strong> Direccion - 1 (40001 = addr 0)</li>
+      </ul>
+    </div>
+  </div>
+  <pre>// Implementacion minima de esclavo Modbus RTU para STM32N6
+#define MAX_HOLDING_REGS 100
+uint16_t holding_registers[MAX_HOLDING_REGS];
+
+uint16_t Modbus_CRC16(uint8_t *buffer, uint16_t length) {
+    uint16_t crc = 0xFFFF;
+    for (uint16_t i = 0; i < length; i++) {
+        crc ^= buffer[i];
+        for (uint8_t j = 0; j < 8; j++) {
+            crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+        }
+    }
+    return crc;
+}
+
+void Modbus_Process(uint8_t *frame, uint16_t len) {
+    if (len < 4) return;
+    uint8_t slave_id = frame[0];
+    uint8_t function = frame[1];
+    uint16_t rx_crc = (frame[len-1] << 8) | frame[len-2];
+    uint16_t calc_crc = Modbus_CRC16(frame, len - 2);
+    if (rx_crc != calc_crc) return;
+    if (slave_id != 0x01 && slave_id != 0x00) return;
+
+    uint8_t response[256];
+    uint16_t resp_len = 0;
+
+    switch (function) {
+        case 0x03: {
+            uint16_t start_addr = (frame[2] << 8) | frame[3];
+            uint16_t quantity   = (frame[4] << 8) | frame[5];
+            if (quantity > 125) {
+                response[0] = slave_id;
+                response[1] = function | 0x80;
+                response[2] = 0x03;
+                resp_len = 3;
+                break;
+            }
+            response[0] = slave_id;
+            response[1] = function;
+            response[2] = quantity * 2;
+            for (uint16_t i = 0; i < quantity; i++) {
+                uint16_t val = holding_registers[start_addr + i];
+                response[3 + i*2] = val >> 8;
+                response[4 + i*2] = val & 0xFF;
+            }
+            resp_len = 3 + quantity * 2;
+            break;
+        }
+        case 0x06: {
+            uint16_t addr = (frame[2] << 8) | frame[3];
+            uint16_t value = (frame[4] << 8) | frame[5];
+            holding_registers[addr] = value;
+            memcpy(response, frame, 6);
+            resp_len = 6;
+            break;
+        }
+        default: {
+            response[0] = slave_id;
+            response[1] = function | 0x80;
+            response[2] = 0x01;
+            resp_len = 3;
+        }
+    }
+
+    uint16_t crc = Modbus_CRC16(response, resp_len);
+    response[resp_len++] = crc & 0xFF;
+    response[resp_len++] = crc >> 8;
+    HAL_UART_Transmit(&huart2, response, resp_len, 100);
+}</pre>
+  <h3>3.6 Ethernet industrial y Modbus TCP</h3>
+  <p>Modbus TCP encapsula las tramas Modbus en paquetes TCP/IP (puerto 502). Elimina el CRC (TCP ya tiene checksum) y usa una cabecera MBAP de 7 bytes. El STM32N6 incluye MAC Ethernet con DMA, compatible con 10/100 Mbps.</p>
+  <div class="highlight">
+    <strong>Cabecera MBAP (Modbus Application Protocol):</strong>
+    <ul>
+      <li><strong>Transaction ID:</strong> 2 bytes (identificador de peticion)</li>
+      <li><strong>Protocol ID:</strong> 2 bytes (siempre 0x0000 para Modbus)</li>
+      <li><strong>Length:</strong> 2 bytes (numero de bytes restantes)</li>
+      <li><strong>Unit ID:</strong> 1 byte (identificador de esclavo, tipicamente 0xFF)</li>
+    </ul>
+  </div>
+  <h3>3.7 RS-485: comunicacion robusta a larga distancia</h3>
+  <p>RS-485 es la capa fisica detras de Modbus RTU. Usa par trenzado diferencial, soporta hasta 32 transceivers por bus (128 con chips modernos), y distancias de 1200m a 9600 baudios. Requiere terminacion de 120 ohmios en ambos extremos del bus.</p>
+  <div class="tip-box">
+    <strong>Reglas de cableado RS-485:</strong>
+    <ul>
+      <li>Usa cable par trenzado apantallado (STP) para entornos ruidosos</li>
+      <li>Terminacion de 120 ohmios SOLO en los dos extremos del bus</li>
+      <li>Biasing (fail-safe): pull-up de 650 ohm en A, pull-down de 650 ohm en B</li>
+      <li>Conectar GND entre dispositivos (un solo punto de tierra)</li>
+      <li>Maximo 32 cargas unitarias (1 UL = 1 receptor estandar, 1/8 UL = moderno)</li>
+    </ul>
+  </div>
+  <h3>3.8 Ejercicios propuestos</h3>
+  <div class="step-box">
+    <h5>Ejercicio 1: Gateway UART-CAN FD</h5>
+    <p>Implementa un gateway que reciba comandos por UART (formato JSON) y los traduzca a tramas CAN FD. Soporta: {"cmd":"send","id":0x123,"data":[0x01,0x02],"len":2}</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 2: Esclavo Modbus completo</h5>
+    <p>Implementa un esclavo Modbus RTU con funciones 0x03, 0x06, 0x10. Mapea 10 holding registers a sensores reales (temperatura, presion, etc.). Responde a broadcast (ID=0).</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 3: Datalogger Ethernet</h5>
+    <p>Usa lwIP en el STM32N6 para enviar datos de sensores por Modbus TCP cada segundo. Implementa un servidor web minimalista que muestre los ultimos valores en HTML.</p>
+  </div>
+</div>
+
+
+<!-- MODULO 4 - EDGE AI -->
+<div id="mod4" class="page">
+  <h2>Modulo 4: Edge AI con STM32N6</h2>
+  <p>Este modulo es el <strong>diferenciador principal</strong> del STM32N6. La <strong>Ethos-U55 NPU</strong> permite ejecutar redes neuronales directamente en el microcontrolador, sin enviar datos a la nube. Aprenderas desde los fundamentos de ML hasta el despliegue de modelos optimizados para inferencia en tiempo real.</p>
+
+  <div class="svg-diagram">
+    <svg width="700" height="260" viewBox="0 0 700 260">
+      <text x="350" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Pipeline Completo: De Python al STM32N6</text>
+      <rect x="20" y="40" width="120" height="50" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="80" y="62" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">1. Datos</text>
+      <text x="80" y="78" text-anchor="middle" fill="#8b949e" font-size="9">Sensores, CSV, imagenes</text>
+      <rect x="160" y="40" width="120" height="50" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="220" y="62" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">2. Preproceso</text>
+      <text x="220" y="78" text-anchor="middle" fill="#8b949e" font-size="9">Normalizar, ventanas, FFT</text>
+      <rect x="300" y="40" width="120" height="50" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="360" y="62" text-anchor="middle" fill="#58a6ff" font-size="11" font-weight="bold">3. Entrenamiento</text>
+      <text x="360" y="78" text-anchor="middle" fill="#8b949e" font-size="9">TensorFlow/Keras en PC</text>
+      <rect x="440" y="40" width="120" height="50" rx="6" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="500" y="62" text-anchor="middle" fill="#d29922" font-size="11" font-weight="bold">4. Cuantizacion</text>
+      <text x="500" y="78" text-anchor="middle" fill="#8b949e" font-size="9">INT8, calibracion con datos</text>
+      <rect x="580" y="40" width="100" height="50" rx="6" fill="#161b22" stroke="#238636" stroke-width="2"/>
+      <text x="630" y="62" text-anchor="middle" fill="#238636" font-size="11" font-weight="bold">5. Conversion</text>
+      <text x="630" y="78" text-anchor="middle" fill="#8b949e" font-size="9">STM32Cube.AI</text>
+      <line x1="140" y1="65" x2="160" y2="65" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="280" y1="65" x2="300" y2="65" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="420" y1="65" x2="440" y2="65" stroke="#58a6ff" stroke-width="2"/>
+      <line x1="560" y1="65" x2="580" y2="65" stroke="#d29922" stroke-width="2"/>
+      <rect x="200" y="120" width="300" height="60" rx="8" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+      <text x="350" y="145" text-anchor="middle" fill="#a371f7" font-size="13" font-weight="bold">STM32N6: Inferencia en el Edge</text>
+      <text x="350" y="165" text-anchor="middle" fill="#8b949e" font-size="10">Cortex-M55 + Ethos-U55 NPU | TensorFlow Lite Micro</text>
+      <line x1="630" y1="90" x2="630" y2="110" stroke="#238636" stroke-width="2"/>
+      <line x1="630" y1="110" x2="500" y2="110" stroke="#238636" stroke-width="2"/>
+      <line x1="500" y1="110" x2="500" y2="120" stroke="#238636" stroke-width="2"/>
+      <rect x="50" y="210" width="120" height="35" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="110" y="232" text-anchor="middle" fill="#58a6ff" font-size="10">Deteccion anomalias</text>
+      <rect x="200" y="210" width="120" height="35" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="260" y="232" text-anchor="middle" fill="#58a6ff" font-size="10">Clasificacion imagen</text>
+      <rect x="350" y="210" width="120" height="35" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="410" y="232" text-anchor="middle" fill="#58a6ff" font-size="10">Keyword spotting</text>
+      <rect x="500" y="210" width="120" height="35" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="560" y="232" text-anchor="middle" fill="#58a6ff" font-size="10">Control predictivo</text>
+      <line x1="350" y1="180" x2="350" y2="200" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="110" y1="200" x2="560" y2="200" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="110" y1="200" x2="110" y2="210" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="260" y1="200" x2="260" y2="210" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="410" y1="200" x2="410" y2="210" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+      <line x1="560" y1="200" x2="560" y2="210" stroke="#a371f7" stroke-width="1" stroke-dasharray="4"/>
+    </svg>
+  </div>
+
+  <h3>4.1 Fundamentos de Machine Learning para embedded</h3>
+  <p>Antes de programar, entender los conceptos es esencial. En el edge no tenemos GPUs ni teraflops. Cada operacion cuenta.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Tipos de modelos para edge</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Clasificacion:</strong> Asigna una etiqueta a una entrada (imagen, senal)</li>
+        <li><strong>Regresion:</strong> Predice un valor continuo (temperatura, desgaste)</li>
+        <li><strong>Deteccion anomalias:</strong> Identifica comportamientos fuera de lo normal</li>
+        <li><strong>Segmentacion:</strong> Clasifica cada pixel de una imagen</li>
+        <li><strong>Series temporales:</strong> Predice el siguiente valor o detecta patrones</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Metricas clave</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Accuracy:</strong> Porcentaje de predicciones correctas</li>
+        <li><strong>Precision/Recall:</strong> Balance entre falsos positivos y negativos</li>
+        <li><strong>F1-Score:</strong> Media armonica de precision y recall</li>
+        <li><strong>Latency:</strong> Tiempo de inferencia (ms)</li>
+        <li><strong>Memory:</strong> RAM y Flash consumidos por el modelo</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>4.2 La Ethos-U55: arquitectura de la NPU</h3>
+  <p>La Ethos-U55 no es un acelerador generico. Esta <strong>diseñada especificamente para redes neuronales</strong> con operaciones convolucionales. Entender sus limitaciones te permitira diseñar modelos que aprovechen al maximo su potencia.</p>
+
+  <div class="svg-diagram">
+    <svg width="650" height="220" viewBox="0 0 650 220">
+      <text x="325" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Arquitectura Ethos-U55 NPU</text>
+      <rect x="50" y="40" width="150" height="70" rx="6" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+      <text x="125" y="62" text-anchor="middle" fill="#58a6ff" font-size="12" font-weight="bold">MAC Array</text>
+      <text x="125" y="80" text-anchor="middle" fill="#8b949e" font-size="10">256 MAC/ciclo</text>
+      <text x="125" y="95" text-anchor="middle" fill="#8b949e" font-size="10">8-bit x 8-bit</text>
+      <rect x="230" y="40" width="120" height="70" rx="6" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="290" y="62" text-anchor="middle" fill="#d29922" font-size="12" font-weight="bold">SRAM Interno</text>
+      <text x="290" y="80" text-anchor="middle" fill="#8b949e" font-size="10">64 KB (tipico)</text>
+      <text x="290" y="95" text-anchor="middle" fill="#8b949e" font-size="10">Para activaciones</text>
+      <rect x="380" y="40" width="120" height="70" rx="6" fill="#161b22" stroke="#238636" stroke-width="2"/>
+      <text x="440" y="62" text-anchor="middle" fill="#238636" font-size="12" font-weight="bold">DMA Engine</text>
+      <text x="440" y="80" text-anchor="middle" fill="#8b949e" font-size="10">Carga pesos</text>
+      <text x="440" y="95" text-anchor="middle" fill="#8b949e" font-size="10">Descarga resultados</text>
+      <rect x="530" y="40" width="100" height="70" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+      <text x="580" y="62" text-anchor="middle" fill="#a371f7" font-size="12" font-weight="bold">Control Unit</text>
+      <text x="580" y="80" text-anchor="middle" fill="#8b949e" font-size="10">Microcodigo</text>
+      <text x="580" y="95" text-anchor="middle" fill="#8b949e" font-size="10">Scheduling</text>
+      <line x1="200" y1="75" x2="230" y2="75" stroke="#8b949e" stroke-width="2"/>
+      <line x1="350" y1="75" x2="380" y2="75" stroke="#8b949e" stroke-width="2"/>
+      <line x1="500" y1="75" x2="530" y2="75" stroke="#8b949e" stroke-width="2"/>
+      <text x="325" y="135" text-anchor="middle" fill="#c9d1d9" font-size="12" font-weight="bold">Capas aceleradas por hardware</text>
+      <rect x="30" y="150" width="100" height="30" rx="4" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="80" y="170" text-anchor="middle" fill="#58a6ff" font-size="10">CONV_2D</text>
+      <rect x="145" y="150" width="100" height="30" rx="4" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="195" y="170" text-anchor="middle" fill="#58a6ff" font-size="10">DEPTHWISE_CONV</text>
+      <rect x="260" y="150" width="100" height="30" rx="4" fill="#58a6ff" opacity="0.2" stroke="#58a6ff"/>
+      <text x="310" y="170" text-anchor="middle" fill="#58a6ff" font-size="10">FULLY_CONNECTED</text>
+      <rect x="375" y="150" width="80" height="30" rx="4" fill="#d29922" opacity="0.2" stroke="#d29922"/>
+      <text x="415" y="170" text-anchor="middle" fill="#d29922" font-size="10">MAX_POOL</text>
+      <rect x="470" y="150" width="80" height="30" rx="4" fill="#d29922" opacity="0.2" stroke="#d29922"/>
+      <text x="510" y="170" text-anchor="middle" fill="#d29922" font-size="10">AVG_POOL</text>
+      <rect x="565" y="150" width="70" height="30" rx="4" fill="#238636" opacity="0.2" stroke="#238636"/>
+      <text x="600" y="170" text-anchor="middle" fill="#238636" font-size="10">RELU</text>
+      <text x="325" y="205" text-anchor="middle" fill="#8b949e" font-size="11">Capas NO aceleradas: Softmax, LSTM, GRU, Attention -> ejecutan en CPU</text>
+    </svg>
+  </div>
+
+  <div class="highlight">
+    <strong>Rendimiento tipico de Ethos-U55:</strong>
+    <ul>
+      <li><strong>MobileNet v1 (INT8):</strong> ~10 ms por imagen 224x224 a 480 MHz</li>
+      <li><strong>Keyword Spotting (DS-CNN):</strong> ~2 ms por ventana de audio</li>
+      <li><strong>Autoencoder 1D (anomalias):</strong> ~5 ms por ventana de 128 muestras</li>
+      <li><strong>Consumo:</strong> ~0.5 mW/MHz durante inferencia activa</li>
+    </ul>
+  </div>
+
+  <h3>4.3 Preparacion de datos: el 80% del trabajo</h3>
+  <p>Los datos son el combustible del ML. Sin datos de calidad, el modelo mas sofisticado falla. Para aplicaciones industriales, la recoleccion de datos debe ser sistematica y representativa.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Recoleccion de datos industriales</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Condiciones normales:</strong> 70-80% del dataset. Motor funcionando bien.</li>
+        <li><strong>Condiciones anomalas:</strong> 20-30%. Desbalance, vibracion excesiva, temperatura alta.</li>
+        <li><strong>Variabilidad:</strong> Diferentes cargas, velocidades, temperaturas ambientales.</li>
+        <li><strong>Sincronizacion:</strong> Timestamp preciso para series temporales.</li>
+        <li><strong>Etiquetado:</strong> Anomalias etiquetadas por expertos de mantenimiento.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Preprocesamiento para sensores</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Normalizacion:</strong> z-score o min-max a [-1, 1] o [0, 255]</li>
+        <li><strong>Ventanas deslizantes:</strong> 1-2 segundos con 50% overlap</li>
+        <li><strong>FFT:</strong> Dominio de frecuencia para vibracion y audio</li>
+        <li><strong>MFCC:</strong> Coeficientes cepstrales para audio/voz</li>
+        <li><strong>Downsampling:</strong> Reducir frecuencia si no aporta informacion</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre>// Python: Preprocesamiento de vibracion para anomaly detection
+import numpy as np
+from scipy.signal import stft
+
+def preprocess_window(raw_data, fs=1000):
+    f, t, Zxx = stft(raw_data, fs=fs, nperseg=128, noverlap=64)
+    spectrogram = np.log(np.abs(Zxx) + 1e-10)
+    from scipy.ndimage import zoom
+    spectrogram = zoom(spectrogram, (64/spectrogram.shape[0], 64/spectrogram.shape[1]))
+    spectrogram = (spectrogram - spectrogram.min()) / (spectrogram.max() - spectrogram.min())
+    spectrogram = (spectrogram * 255).astype(np.uint8)
+    return spectrogram</pre>
+
+  <h3>4.4 Diseno de redes neuronales para edge</h3>
+  <p>No todas las arquitecturas funcionan bien en el edge. Evita capas que la NPU no acelere. Prefiere MobileNet, SqueezeNet, o redes custom diseñadas para tu aplicacion.</p>
+
+  <div class="step-box">
+    <h5>Ejemplo 1: Autoencoder para deteccion de anomalias por vibracion</h5>
+    <p>Arquitectura encoder-decoder. El modelo aprende a reconstruir vibracion "normal". Cuando la reconstruccion es mala (MSE alto), hay anomalia.</p>
+  </div>
+  <pre># Python/Keras: Autoencoder para vibracion industrial
+import tensorflow as tf
+from tensorflow import keras
+
+input_layer = keras.Input(shape=(128, 1))
+x = keras.layers.Conv1D(16, 3, activation='relu', padding='same')(input_layer)
+x = keras.layers.MaxPooling1D(2)(x)
+x = keras.layers.Conv1D(8, 3, activation='relu', padding='same')(x)
+x = keras.layers.MaxPooling1D(2)(x)
+x = keras.layers.Conv1D(4, 3, activation='relu', padding='same')(x)
+encoded = keras.layers.MaxPooling1D(2)(x)
+x = keras.layers.Conv1D(4, 3, activation='relu', padding='same')(encoded)
+x = keras.layers.UpSampling1D(2)(x)
+x = keras.layers.Conv1D(8, 3, activation='relu', padding='same')(x)
+x = keras.layers.UpSampling1D(2)(x)
+x = keras.layers.Conv1D(16, 3, activation='relu', padding='same')(x)
+x = keras.layers.UpSampling1D(2)(x)
+decoded = keras.layers.Conv1D(1, 3, activation='linear', padding='same')(x)
+
+autoencoder = keras.Model(input_layer, decoded)
+autoencoder.compile(optimizer='adam', loss='mse')
+autoencoder.fit(X_normal, X_normal, epochs=50, batch_size=32, validation_split=0.1)
+
+reconstructions = autoencoder.predict(X_normal)
+mse = np.mean(np.power(X_normal - reconstructions, 2), axis=1)
+threshold = np.percentile(mse, 95)</pre>
+
+  <div class="step-box">
+    <h5>Ejemplo 2: DS-CNN para Keyword Spotting industrial</h5>
+    <p>Depthwise Separable CNN. Separa la convolucion espacial y por canales, reduciendo parametros 8-9x respecto a CNN estandar. Ideal para comandos de voz en industria: "iniciar", "detener", "emergencia".</p>
+  </div>
+  <pre># Python/Keras: DS-CNN para keyword spotting
+input_layer = keras.Input(shape=(10, 40, 1))
+x = keras.layers.Conv2D(32, (3,3), padding='same')(input_layer)
+x = keras.layers.BatchNormalization()(x)
+x = keras.layers.ReLU()(x)
+x = keras.layers.DepthwiseConv2D((3,3), padding='same')(x)
+x = keras.layers.Conv2D(32, (1,1), padding='same')(x)
+x = keras.layers.BatchNormalization()(x)
+x = keras.layers.ReLU()(x)
+x = keras.layers.MaxPooling2D((2,2))(x)
+x = keras.layers.DepthwiseConv2D((3,3), padding='same')(x)
+x = keras.layers.Conv2D(64, (1,1), padding='same')(x)
+x = keras.layers.BatchNormalization()(x)
+x = keras.layers.ReLU()(x)
+x = keras.layers.MaxPooling2D((2,2))(x)
+x = keras.layers.GlobalAveragePooling2D()(x)
+x = keras.layers.Dense(64, activation='relu')(x)
+output = keras.layers.Dense(4, activation='softmax')(x)
+
+model = keras.Model(input_layer, output)
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])</pre>
+
+  <div class="step-box">
+    <h5>Ejemplo 3: MobileNet v1 para inspeccion visual</h5>
+    <p>Clasificacion de defectos en productos manufacturados: grietas, rayones, deformaciones. MobileNet usa depthwise separable convolutions para ser liviano.</p>
+  </div>
+  <pre># Usar MobileNet pre-entrenado con transfer learning
+base_model = keras.applications.MobileNet(
+    input_shape=(224, 224, 3),
+    include_top=False,
+    weights='imagenet'
+)
+base_model.trainable = False
+
+x = base_model.output
+x = keras.layers.GlobalAveragePooling2D()(x)
+x = keras.layers.Dense(128, activation='relu')(x)
+predictions = keras.layers.Dense(3, activation='softmax')(x)
+
+model = keras.Model(inputs=base_model.input, outputs=predictions)
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+
+# Fine-tuning: descongelar ultimas 10 capas despues de entrenar la cabeza
+base_model.trainable = True
+for layer in base_model.layers[:-10]:
+    layer.trainable = False</pre>
+
+  <h3>4.5 Cuantizacion: de FP32 a INT8</h3>
+  <p>La cuantizacion reduce el modelo de 32 bits (float) a 8 bits (entero). Esto divide el tamaño por 4 y acelera la inferencia en la NPU. La clave es hacerlo sin perder precision.</p>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Tipos de cuantizacion</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Post-training:</strong> Cuantiza un modelo ya entrenado. Rapido pero puede perder precision.</li>
+        <li><strong>Quantization-Aware Training (QAT):</strong> Simula cuantizacion durante el entrenamiento. Mejor precision, mas lento.</li>
+        <li><strong>Dynamic range:</strong> Solo cuantiza pesos, activaciones en FP32. Compromiso medio.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Representacion INT8</h4>
+      <ul style="font-size:0.9rem;">
+        <li><strong>Zero-point:</strong> Valor INT8 que representa 0.0 en FP32</li>
+        <li><strong>Scale:</strong> Factor de conversion: FP32 = scale * (INT8 - zero_point)</li>
+        <li><strong>Asimetrica:</strong> Cada tensor tiene su propio scale/zp</li>
+        <li><strong>Per-channel:</strong> Diferente scale para cada canal de salida (mejor precision)</li>
+      </ul>
+    </div>
+  </div>
+
+  <pre># Python: Cuantizacion con representativa dataset (post-training)
+import tensorflow as tf
+
+converter = tf.lite.TFLiteConverter.from_keras_model(autoencoder)
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+
+def representative_dataset():
+    for i in range(100):
+        data = X_normal[i:i+1].astype(np.float32)
+        yield [data]
+
+converter.representative_dataset = representative_dataset
+converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
+converter.inference_input_type = tf.int8
+converter.inference_output_type = tf.int8
+
+tflite_model = converter.convert()
+with open('autoencoder_int8.tflite', 'wb') as f:
+    f.write(tflite_model)
+
+print("Modelo cuantizado:", len(tflite_model), "bytes")</pre>
+
+  <h3>4.6 STM32Cube.AI: de TFLite a C array</h3>
+  <p>STM32Cube.AI es la herramienta oficial de ST para convertir modelos de TensorFlow Lite, ONNX o Keras a codigo C optimizado para STM32. Analiza el modelo, estima memoria y genera el codigo de inferencia.</p>
+
+  <div class="step-box">
+    <h5>Paso 1: Instalar STM32Cube.AI</h5>
+    <p>Se instala como extension de STM32CubeMX o por linea de comandos.</p>
+  </div>
+  <pre># Instalar STM32Cube.AI CLI
+pip install stedgeai
+stedgeai --version</pre>
+
+  <div class="step-box">
+    <h5>Paso 2: Analizar modelo (sin generar codigo aun)</h5>
+    <p>Verificar compatibilidad y estimar recursos antes de la conversion completa.</p>
+  </div>
+  <pre>stedgeai analyze     -m autoencoder_int8.tflite     --type tflite     --allocate-inputs     --allocate-outputs</pre>
+
+  <div class="step-box">
+    <h5>Paso 3: Generar codigo C</h5>
+    <p>El comando genera archivos .c/.h con el modelo embebido y las funciones de inferencia.</p>
+  </div>
+  <pre>stedgeai generate     -m autoencoder_int8.tflite     --type tflite     --compression none     --allocate-inputs     --allocate-outputs     --output-dir ./stm32n6_model     --series stm32n6
+
+# Archivos generados:
+# - network.c / network.h : Estructura del modelo
+# - network_data.c / network_data.h : Pesos y biases
+# - network_report.txt : Analisis de memoria y rendimiento</pre>
+
+  <div class="step-box">
+    <h5>Paso 4: Integrar en proyecto STM32CubeIDE</h5>
+    <p>Copiar los archivos generados al proyecto y enlazar con la HAL de la NPU.</p>
+  </div>
+  <pre>// main.c - Inferencia con modelo generado por STM32Cube.AI
+#include "network.h"
+#include "network_data.h"
+
+ai_i8 in_data[AI_NETWORK_IN_1_SIZE];
+ai_i8 out_data[AI_NETWORK_OUT_1_SIZE];
+
+AI_ALIGNED(4)
+ai_u8 activations[AI_NETWORK_DATA_ACTIVATIONS_SIZE];
+
+ai_handle network = AI_HANDLE_NULL;
+ai_buffer ai_input[AI_NETWORK_IN_NUM] = AI_NETWORK_IN_INIT;
+ai_buffer ai_output[AI_NETWORK_OUT_NUM] = AI_NETWORK_OUT_INIT;
+
+void AI_Init(void) {
+    ai_error err;
+    const ai_handle acts[] = { activations };
+    err = ai_network_create_and_init(&network, acts, NULL);
+    if (err.type != AI_ERROR_NONE) {
+        printf("AI init error: %d\r\n", err.code);
+        return;
+    }
+    ai_input[0].data = AI_HANDLE_PTR(in_data);
+    ai_output[0].data = AI_HANDLE_PTR(out_data);
+}
+
+float AI_Run_Inference(int8_t *input_vibration) {
+    ai_i32 nbatch;
+    memcpy(in_data, input_vibration, AI_NETWORK_IN_1_SIZE);
+    nbatch = ai_network_run(network, &ai_input[0], &ai_output[0]);
+    if (nbatch != 1) {
+        ai_error err = ai_network_get_error(network);
+        printf("AI run error: %d\r\n", err.code);
+        return -1.0f;
+    }
+    float mse = 0.0f;
+    for (int i = 0; i < AI_NETWORK_OUT_1_SIZE; i++) {
+        float diff = (float)(input_vibration[i] - out_data[i]);
+        mse += diff * diff;
+    }
+    mse /= AI_NETWORK_OUT_1_SIZE;
+    return mse;
+}</pre>
+
+  <h3>4.7 TensorFlow Lite Micro: alternativa open-source</h3>
+  <p>Si prefieres no depender de herramientas propietarias, TensorFlow Lite Micro es la opcion. Es un interprete de TFLite disenado especificamente para microcontroladores. Funciona en cualquier ARM Cortex-M.</p>
+  <pre>// TFLite Micro: inferencia minimalista
+#include "tensorflow/lite/micro/micro_interpreter.h"
+#include "tensorflow/lite/micro/micro_error_reporter.h"
+#include "tensorflow/lite/micro/all_ops_resolver.h"
+#include "model_data.h"
+
+constexpr int kTensorArenaSize = 50 * 1024;
+uint8_t tensor_arena[kTensorArenaSize];
+
+tflite::MicroErrorReporter micro_error_reporter;
+const tflite::Model* model = nullptr;
+tflite::MicroInterpreter* interpreter = nullptr;
+
+void TFLM_Init(void) {
+    model = tflite::GetModel(g_model_data);
+    static tflite::AllOpsResolver resolver;
+    static tflite::MicroInterpreter static_interpreter(
+        model, resolver, tensor_arena, kTensorArenaSize,
+        &micro_error_reporter);
+    interpreter = &static_interpreter;
+    TfLiteStatus allocate_status = interpreter->AllocateTensors();
+    if (allocate_status != kTfLiteOk) {
+        printf("AllocateTensors failed\r\n");
+        return;
+    }
+}
+
+float TFLM_Run(int8_t* input_data) {
+    TfLiteTensor* input = interpreter->input(0);
+    memcpy(input->data.int8, input_data, input->bytes);
+    TfLiteStatus invoke_status = interpreter->Invoke();
+    if (invoke_status != kTfLiteOk) {
+        printf("Invoke failed\r\n");
+        return -1.0f;
+    }
+    TfLiteTensor* output = interpreter->output(0);
+    return 0.0f;
+}</pre>
+
+  <h3>4.8 Optimizaciones avanzadas para el edge</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>Pruning (poda)</h4>
+      <p style="font-size:0.85rem;">Elimina conexiones y neuronas con pesos cercanos a cero. Reduce parametros 50-90% con perdida minima de precision. Se aplica antes de la cuantizacion.</p>
+    </div>
+    <div class="card">
+      <h4>Knowledge Distillation</h4>
+      <p style="font-size:0.85rem;">Entrena un modelo pequeño (student) para que imite uno grande (teacher). El student aprende de las probabilidades suaves del teacher, no solo de etiquetas duras.</p>
+    </div>
+    <div class="card">
+      <h4>Neural Architecture Search (NAS)</h4>
+      <p style="font-size:0.85rem;">Algoritmos automaticos que exploran arquitecturas optimas para restricciones de memoria/latencia. Tools: AutoML, Once-for-All.</p>
+    </div>
+    <div class="card">
+      <h4>Compresion de pesos</h4>
+      <p style="font-size:0.85rem;">Huffman coding, run-length encoding, o matrices sparse. Reduce el tamano del modelo almacenado en Flash sin afectar la precision.</p>
+    </div>
+  </div>
+
+  <h3>4.9 Caso de estudio: Smart Factory Guardian</h3>
+  <p>Sistema completo de monitoreo predictivo para una fabrica con 10 maquinas CNC. Cada maquina tiene un STM32N6 con sensores de vibracion, temperatura y corriente.</p>
+
+  <div class="svg-diagram">
+    <svg width="650" height="240" viewBox="0 0 650 240">
+      <text x="325" y="18" text-anchor="middle" fill="#c9d1d9" font-size="14" font-weight="bold">Arquitectura Smart Factory Guardian</text>
+      <rect x="30" y="40" width="80" height="50" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="70" y="62" text-anchor="middle" fill="#58a6ff" font-size="10">CNC #1</text>
+      <text x="70" y="78" text-anchor="middle" fill="#8b949e" font-size="9">STM32N6</text>
+      <rect x="130" y="40" width="80" height="50" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="170" y="62" text-anchor="middle" fill="#58a6ff" font-size="10">CNC #2</text>
+      <text x="170" y="78" text-anchor="middle" fill="#8b949e" font-size="9">STM32N6</text>
+      <rect x="230" y="40" width="80" height="50" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="270" y="62" text-anchor="middle" fill="#58a6ff" font-size="10">CNC #3</text>
+      <text x="270" y="78" text-anchor="middle" fill="#8b949e" font-size="9">STM32N6</text>
+      <text x="350" y="65" fill="#8b949e" font-size="12">... + 7 mas</text>
+      <rect x="200" y="110" width="120" height="50" rx="6" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+      <text x="260" y="132" text-anchor="middle" fill="#d29922" font-size="11" font-weight="bold">Edge Gateway</text>
+      <text x="260" y="148" text-anchor="middle" fill="#8b949e" font-size="9">STM32N6 + Ethernet</text>
+      <line x1="70" y1="90" x2="260" y2="110" stroke="#8b949e" stroke-width="1"/>
+      <line x1="170" y1="90" x2="260" y2="110" stroke="#8b949e" stroke-width="1"/>
+      <line x1="270" y1="90" x2="260" y2="110" stroke="#8b949e" stroke-width="1"/>
+      <rect x="400" y="40" width="100" height="50" rx="6" fill="#161b22" stroke="#238636" stroke-width="2"/>
+      <text x="450" y="62" text-anchor="middle" fill="#238636" font-size="11" font-weight="bold">SCADA Local</text>
+      <text x="450" y="78" text-anchor="middle" fill="#8b949e" font-size="9">Modbus TCP</text>
+      <rect x="530" y="40" width="100" height="50" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+      <text x="580" y="62" text-anchor="middle" fill="#a371f7" font-size="11" font-weight="bold">Cloud</text>
+      <text x="580" y="78" text-anchor="middle" fill="#8b949e" font-size="9">MQTT/AWS</text>
+      <line x1="320" y1="65" x2="400" y2="65" stroke="#8b949e" stroke-width="1"/>
+      <line x1="500" y1="65" x2="530" y2="65" stroke="#8b949e" stroke-width="1"/>
+      <line x1="320" y1="135" x2="400" y2="65" stroke="#8b949e" stroke-width="1"/>
+      <rect x="30" y="180" width="280" height="45" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1"/>
+      <text x="170" y="198" text-anchor="middle" fill="#58a6ff" font-size="10">Inferencia local: Deteccion de anomalias en cada CNC</text>
+      <text x="170" y="214" text-anchor="middle" fill="#8b949e" font-size="9">Autoencoder INT8 | Latencia &lt; 10ms | Solo envia alertas</text>
+      <rect x="340" y="180" width="280" height="45" rx="4" fill="#161b22" stroke="#d29922" stroke-width="1"/>
+      <text x="480" y="198" text-anchor="middle" fill="#d29922" font-size="10">Gateway: Agregacion y prediccion a nivel planta</text>
+      <text x="480" y="214" text-anchor="middle" fill="#8b949e" font-size="9">Modelo de series temporales | Tendencias | Mantenimiento predictivo</text>
+    </svg>
+  </div>
+
+  <div class="tip-box">
+    <strong>Beneficios de inferencia local (edge):</strong>
+    <ul>
+      <li><strong>Latencia:</strong> Respuesta en milisegundos, no segundos</li>
+      <li><strong>Privacidad:</strong> Datos sensibles nunca salen de la fabrica</li>
+      <li><strong>Fiabilidad:</strong> Funciona sin internet o con caidas de red</li>
+      <li><strong>Costo:</strong> Sin cargos por transferencia de datos a cloud</li>
+      <li><strong>Seguridad:</strong> Superficie de ataque reducida</li>
+    </ul>
+  </div>
+
+  <h3>4.10 Ejercicios propuestos - Edge AI</h3>
+  <div class="step-box">
+    <h5>Ejercicio 1: Anomaly Detection en vibracion</h5>
+    <p>Recolecta 10 minutos de vibracion normal de un motor. Entrena un autoencoder 1D en Python. Cuantiza a INT8. Despliega en STM32N6 con STM32Cube.AI. El LED rojo se enciende cuando MSE &gt; umbral.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 2: Keyword Spotting industrial</h5>
+    <p>Entrena un DS-CNN para reconocer 4 comandos: "iniciar", "detener", "emergencia", "estado". Usa dataset de Google Speech Commands. Cuantiza y despliega. Actua sobre GPIOs segun el comando detectado.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 3: Clasificacion de defectos visuales</h5>
+    <p>Usa una camara OV7670 conectada por DCMI al STM32N6. Entrena MobileNet para clasificar 3 tipos de defectos en piezas manufacturadas. La inferencia debe ser &lt; 50ms por frame.</p>
+  </div>
+  <div class="step-box">
+    <h5>Ejercicio 4: Federated Learning mini</h5>
+    <p>5 STM32N6 en diferentes maquinas. Cada uno entrena localmente un modelo de anomalias con sus propios datos. Cada hora, el gateway agrega los pesos (promedio) y redistribuye el modelo global actualizado.</p>
+  </div>
+</div>
+
+<!-- SIMULADOR SENSORES -->
+<div id="sim-sensores" class="page">
+  <h2>Simulador de Sensores STM32N6</h2>
+  <p>Este simulador replica el comportamiento del <strong>ADC de 16 bits</strong> del STM32N6 leyendo sensores analogicos. Ajusta los sliders para simular condiciones reales y observa como el microcontrolador digitaliza las senales con ruido y aplica un <strong>filtro promedio movil</strong>.</p>
+
+  <div class="highlight">
+    <strong>Como funciona este simulador:</strong>
+    <ol style="margin-top:8px;">
+      <li><strong>Slider:</strong> Representa el valor "real" del sensor (ej. temperatura ambiente medida con un termometro de precision).</li>
+      <li><strong>ADC con ruido:</strong> El STM32N6 convierte el valor analogico a digital (0-65535). Anadimos ruido gaussiano para simular imperfecciones reales del ADC y el entorno electromagnetico industrial.</li>
+      <li><strong>Filtro promedio movil:</strong> Acumula las ultimas 16 lecturas y calcula el promedio. Esto suaviza el ruido de alta frecuencia sin distorsionar la senal lenta.</li>
+      <li><strong>Formula ADC:</strong> Valor_ADC = (V_sensor / V_ref) * 65535. Con V_ref = 3.3V.</li>
+    </ol>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Temperatura (C)</h4>
+    <p>Valor real: <input type="range" id="st" min="-20" max="120" value="25" oninput="updateSim()" style="width:200px; vertical-align:middle;"></p>
+    <p class="sim-value" id="vt">25.0 C</p>
+    <p>ADC 16-bit: <strong id="at">27306</strong> / 65535</p>
+    <p>Con ruido: <strong id="rt">25.1</strong> C</p>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Humedad (%)</h4>
+    <p>Valor real: <input type="range" id="sh" min="0" max="100" value="50" oninput="updateSim()" style="width:200px; vertical-align:middle;"></p>
+    <p class="sim-value" id="vh">50.0 %</p>
+    <p>ADC 16-bit: <strong id="ah">32767</strong> / 65535</p>
+    <p>Con ruido: <strong id="rh">49.8</strong> %</p>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Distancia (cm)</h4>
+    <p>Valor real: <input type="range" id="sd" min="2" max="400" value="100" oninput="updateSim()" style="width:200px; vertical-align:middle;"></p>
+    <p class="sim-value" id="vd">100 cm</p>
+    <p>ADC 16-bit: <strong id="ad">16776</strong> / 65535</p>
+    <p>Con ruido: <strong id="rd">101</strong> cm</p>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Filtro Promedio Movil (16 muestras)</h4>
+    <p style="font-family:'Consolas',monospace; font-size:1.1rem;">
+      Temp filtrada: <strong id="ft">25.0</strong> C &nbsp;|&nbsp;
+      Hum filtrada: <strong id="fh">50.0</strong> % &nbsp;|&nbsp;
+      Dist filtrada: <strong id="fd">100.0</strong> cm
+    </p>
+    <button class="btn secondary" onclick="resetFilter()">Reset Filtro</button>
+    <p style="font-size:0.85rem; color:#8b949e; margin-top:10px;">
+      El filtro mantiene un buffer circular de 16 muestras. Cada nueva lectura reemplaza la mas antigua. 
+      El promedio se recalcula en tiempo real. En codigo C: <code>sum -= buffer[idx]; buffer[idx] = new; sum += new; idx = (idx+1)%16;</code>
+    </p>
+  </div>
+
+  <h3>Conexiones STM32N6 recomendadas</h3>
+  <table class="modbus-table">
+    <tr><th>Sensor</th><th>Pin STM32N6</th><th>Modo</th><th>Nota</th></tr>
+    <tr><td>LM35 (Temp)</td><td>PA0</td><td>ADC1_IN0</td><td>Analogico 0-3.3V. 10mV/C. Filtro RC 1kHz recomendado.</td></tr>
+    <tr><td>DHT22 (Hum)</td><td>PA1</td><td>GPIO + Timer</td><td>Protocolo 1-Wire propietario. No usar en entornos con mucho ruido.</td></tr>
+    <tr><td>HC-SR04 (Dist)</td><td>PB0 (Trig) / PB1 (Echo)</td><td>GPIO / Timer IC</td><td>Pulso 10us en Trigger. Medir ancho de Echo con Input Capture.</td></tr>
+    <tr><td>BMP280 (Presion)</td><td>PB6/PB7</td><td>I2C1</td><td>Direccion 0x76 o 0x77. Precision +/- 1 hPa.</td></tr>
+  </table>
+
+  <div class="tip-box">
+    <strong>Tip industrial:</strong> En entornos con variadores de frecuencia (VFD) o soldadoras, el ruido electrico puede inducir <strong>hasta 50 LSB de error</strong> en el ADC. Usa siempre:
+    <ul>
+      <li>Cable apantallado para sensores analogicos</li>
+      <li>Filtro RC paso-bajo de 1kHz antes del ADC (anti-aliasing)</li>
+      <li>Promedio movil de 16-32 muestras en software</li>
+      <li>Separar tierra analogica (AGND) de digital (DGND) en un solo punto</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SIMULADOR MODBUS -->
+<div id="sim-modbus" class="page">
+  <h2>Simulador Modbus RTU</h2>
+  <p>Este simulador replica una comunicacion <strong>Modbus RTU</strong> entre un Maestro (PC, PLC o HMI) y un Esclavo STM32N6. Observa como se construyen las tramas, se calcula el <strong>CRC-16 (IBM)</strong> y se intercambian los registros holding.</p>
+
+  <div class="highlight">
+    <strong>Como funciona este simulador:</strong>
+    <ol style="margin-top:8px;">
+      <li><strong>Esclavo:</strong> El STM32N6 mantiene una tabla de registros holding (40001-40005). Estos valores representan variables del proceso industrial.</li>
+      <li><strong>Maestro:</strong> Envia una trama de peticion con: Slave ID, Function Code, Direccion inicial, Cantidad de registros, CRC.</li>
+      <li><strong>Respuesta:</strong> El esclavo responde con los valores solicitados + CRC de verificacion.</li>
+      <li><strong>CRC-16:</strong> Algoritmo de redundancia ciclica que detecta errores de transmision. Se calcula sobre todos los bytes excepto el propio CRC.</li>
+    </ol>
+  </div>
+
+  <div class="grid-2">
+    <div class="sim-box">
+      <h4 style="color:#58a6ff;margin-top:0;">Esclavo STM32N6 - Tabla de Registros</h4>
+      <p style="font-size:0.85rem;">ID: 0x01 | Baudios: 9600 | Paridad: Ninguna | 1 bit stop</p>
+      <p style="font-size:0.85rem; color:#8b949e; margin-bottom:10px;">
+        Estos valores representan variables de proceso. En una aplicacion real, el STM32N6 actualizaria estos registros desde sensores reales cada ciclo de scan.
+      </p>
+      <table class="modbus-table" style="font-size:0.8rem;">
+        <tr><th>Direccion</th><th>Hex</th><th>Dec</th><th>Descripcion</th><th>Unidad</th></tr>
+        <tr><td>40001</td><td>0064</td><td>100</td><td>Temperatura motor</td><td>0.1 C (10.0 C)</td></tr>
+        <tr><td>40002</td><td>01F4</td><td>500</td><td>Humedad ambiente</td><td>0.1 % (50.0 %)</td></tr>
+        <tr><td>40003</td><td>0000</td><td>0</td><td>Estado alarma</td><td>0=OK, 1=WARN, 2=ALERT</td></tr>
+        <tr><td>40004</td><td>0BB8</td><td>3000</td><td>Presion hidraulica</td><td>0.1 bar (300.0 bar)</td></tr>
+        <tr><td>40005</td><td>0001</td><td>1</td><td>Contador ciclos</td><td>Entero</td></tr>
+      </table>
+    </div>
+    <div class="sim-box">
+      <h4 style="color:#58a6ff;margin-top:0;">Maestro (Simulacion de peticion)</h4>
+      <p style="font-size:0.85rem;">Funcion: 0x03 Read Holding Registers</p>
+      <p style="font-size:0.85rem;">Direccion inicial: 0 (corresponde a 40001)</p>
+      <p style="font-size:0.85rem;">Cantidad: 5 registros</p>
+      <button class="btn" onclick="sendMb()">Enviar Trama Modbus</button>
+      <p style="font-size:0.8rem; color:#8b949e; margin-top:10px;">
+        Al hacer clic, se construye la trama: <code>[01] [03] [00 00] [00 05] [CRC-Lo CRC-Hi]</code>. 
+        El esclavo responde con los 5 valores + CRC.
+      </p>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Resultado de la transaccion</h4>
+    <p>Request (Maestro -&gt; Esclavo): <span id="reqOut" style="font-family:'Consolas',monospace; color:#58a6ff;">--</span></p>
+    <p>Response (Esclavo -&gt; Maestro): <span id="respOut" style="font-family:'Consolas',monospace; color:#238636;">--</span></p>
+    <p>CRC calculado: <span id="crcOut" style="font-family:'Consolas',monospace; color:#d29922;">--</span></p>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Log de comunicacion</h4>
+    <div class="packet-log" id="mbLog">Esperando transaccion...</div>
+    <button class="btn secondary" onclick="clearMbLog()" style="margin-top:8px;">Limpiar Log</button>
+  </div>
+
+  <div class="warn-box">
+    <strong>Detalle del algoritmo CRC-16 Modbus:</strong>
+    <p style="font-size:0.9rem; margin-top:8px;">
+      Inicializar CRC = 0xFFFF. Para cada byte: CRC = CRC XOR byte. Luego 8 iteraciones: 
+      si CRC es impar (LSB=1), CRC = (CRC &gt;&gt; 1) XOR 0xA001; si es par, CRC = CRC &gt;&gt; 1. 
+      El resultado se envia primero el byte bajo (Lo), luego el alto (Hi).
+    </p>
+  </div>
+
+  <h3>Formato de trama Modbus RTU completo</h3>
+  <table class="modbus-table">
+    <tr><th>Campo</th><th>Tamaño</th><th>Descripcion</th><th>Ejemplo (leer 5 regs)</th></tr>
+    <tr><td>Slave ID</td><td>1 byte</td><td>Direccion del esclavo (1-247)</td><td>0x01</td></tr>
+    <tr><td>Function</td><td>1 byte</td><td>Codigo de funcion</td><td>0x03 (Read Holding)</td></tr>
+    <tr><td>Start Addr Hi</td><td>1 byte</td><td>Direccion inicial (parte alta)</td><td>0x00</td></tr>
+    <tr><td>Start Addr Lo</td><td>1 byte</td><td>Direccion inicial (parte baja)</td><td>0x00</td></tr>
+    <tr><td>Quantity Hi</td><td>1 byte</td><td>Cantidad de registros (alta)</td><td>0x00</td></tr>
+    <tr><td>Quantity Lo</td><td>1 byte</td><td>Cantidad de registros (baja)</td><td>0x05</td></tr>
+    <tr><td>CRC Lo</td><td>1 byte</td><td>CRC (byte menos significativo)</td><td>0x85</td></tr>
+    <tr><td>CRC Hi</td><td>1 byte</td><td>CRC (byte mas significativo)</td><td>0xC9</td></tr>
+  </table>
+
+  <div class="tip-box">
+    <strong>Consejos para implementacion real en STM32N6:</strong>
+    <ul>
+      <li>Usa <strong>UART con DMA</strong> y un timer para detectar el silencio de 3.5 caracteres (fin de trama)</li>
+      <li>Implementa un <strong>timeout</strong> de 1 segundo por trama para detectar esclavos caidos</li>
+      <li>Valida que <strong>quantity &lt;= 125</strong> (limite Modbus) para evitar buffer overflow</li>
+      <li>Usa <strong>RS-485 con control de direccion</strong> (pin DE/RE) manejado por UART TXE interrupt</li>
+      <li>Considera <strong>Modbus TCP</strong> para nuevas instalaciones (mas rapido, sin limite de esclavos por bus)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+  <h2>Dashboard SCADA - Smart Factory</h2>
+  <p>Este dashboard simula una interfaz <strong>SCADA (Supervisory Control And Data Acquisition)</strong> industrial. Muestra variables de proceso en tiempo real, historial de tendencias y alarmas automaticas. En una planta real, estos datos vendrian de sensores conectados al STM32N6 via ADC, I2C, o Modbus.</p>
+
+  <div class="highlight">
+    <strong>Como funciona este dashboard:</strong>
+    <ol style="margin-top:8px;">
+      <li><strong>Simulacion:</strong> Genera valores aleatorios pero realistas cada segundo (temperatura, humedad, presion, vibracion).</li>
+      <li><strong>Tendencias:</strong> Almacena las ultimas 10 lecturas de temperatura y las muestra como barras. La barra mas reciente se destaca en blanco.</li>
+      <li><strong>Alarmas:</strong> Si temperatura &gt; 30C o vibracion &gt; 4.0 mm/s, se activa alarma visual (rojo) con descripcion del problema.</li>
+      <li><strong>Control:</strong> Botones para pausar/reanudar la simulacion y resetear datos.</li>
+    </ol>
+  </div>
+
+  <div class="gauge-row">
+    <div class="gauge">
+      <div class="gauge-value" id="gT">--</div>
+      <div class="gauge-label">Temperatura (C)</div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-value" id="gH" style="color:#58a6ff">--</div>
+      <div class="gauge-label">Humedad (%)</div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-value" id="gP" style="color:#d29922">--</div>
+      <div class="gauge-label">Presion (hPa)</div>
+    </div>
+    <div class="gauge">
+      <div class="gauge-value" id="gV" style="color:#238636">--</div>
+      <div class="gauge-label">Vibracion (mm/s)</div>
+    </div>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Tendencia de temperatura - Ultimas 10 lecturas</h4>
+    <div id="dashBars" style="display:flex; align-items:flex-end; gap:3px; height:100px; background:#010409; border:1px solid #30363d; border-radius:6px; padding:10px;"></div>
+    <p style="font-size:0.8rem; color:#8b949e; margin-top:6px;">
+      Cada barra representa una lectura de temperatura. Altura proporcional al valor (15-35C). 
+      La barra blanca es la lectura mas reciente. En SCADA real, estos datos se almacenarian en una base de datos historica.
+    </p>
+  </div>
+
+  <div class="sim-box">
+    <h4 style="color:#58a6ff;margin-top:0;">Panel de Alarmas</h4>
+    <div id="dashAlarm" style="font-family:'Consolas',monospace; color:#238636;">Sistema OK - Sin alarmas activas</div>
+    <p style="font-size:0.85rem; color:#8b949e; margin-top:8px;">
+      <strong>Logicas de alarma:</strong><br>
+      - TEMPERATURA ALTA: T &gt; 30C (umbral configurado para motores electricos)<br>
+      - VIBRACION EXCESIVA: V &gt; 4.0 mm/s (segun ISO 10816 para maquinas medianas)<br>
+      - En una planta real, estas alarmas dispararian notificaciones por SMS, email, o sirena.
+    </p>
+  </div>
+
+  <div style="margin-top:16px;">
+    <button class="btn" onclick="toggleDashSim()" id="dashBtn">Pausar simulacion</button>
+    <button class="btn secondary" onclick="resetDashSim()">Reset datos</button>
+  </div>
+
+  <div class="tip-box">
+    <strong>Arquitectura SCADA tipica con STM32N6:</strong>
+    <ol style="margin-top:8px;">
+      <li><strong>Capa de campo:</strong> STM32N6 conectado a sensores (ADC, I2C, SPI) y actuadores (GPIO, PWM, DAC).</li>
+      <li><strong>Capa de comunicacion:</strong> Modbus RTU sobre RS-485 a un concentrador, o Ethernet TCP/IP directo.</li>
+      <li><strong>Capa de supervision:</strong> PC con software SCADA (Ignition, WinCC, FactoryTalk) que muestra dashboards como este.</li>
+      <li><strong>Capa de historico:</strong> Base de datos (InfluxDB, SQL Server) que almacena tendencias para analisis predictivo.</li>
+      <li><strong>Capa de edge AI:</strong> El propio STM32N6 ejecuta modelos de ML para detectar anomalias antes de que lleguen al SCADA.</li>
+    </ol>
+  </div>
+</div>
+
+  </main>
+</div>
+
+<footer>
+  STM32N6 Academy - Curso offline completo para formacion industrial | Generado para doble-clic sin servidor
+</footer>
+
+<script>
+// ================= NAVEGACION =================
+function showPage(id, btn) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  var btns = document.querySelectorAll('nav button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ================= SIMULADOR SENSORES =================
+var filtTemp = [];
+var filtHum = [];
+var filtDist = [];
+var FSIZE = 16;
+
+function adcVal(real, min, max) {
+  return Math.round(((real - min) / (max - min)) * 65535);
+}
+function noise(val, pct) {
+  return val + (Math.random() - 0.5) * 2 * (val * pct / 100);
+}
+function avg(arr) {
+  var s = 0;
+  for (var i = 0; i < arr.length; i++) s += arr[i];
+  return arr.length ? s / arr.length : 0;
+}
+function resetFilter() {
+  filtTemp = [];
+  filtHum = [];
+  filtDist = [];
+  updateSim();
+}
+
+function updateSim() {
+  var t = parseFloat(document.getElementById('st').value);
+  var h = parseFloat(document.getElementById('sh').value);
+  var d = parseFloat(document.getElementById('sd').value);
+
+  var tn = noise(t, 0.5);
+  var hn = noise(h, 1.0);
+  var dn = noise(d, 2.0);
+
+  filtTemp.push(tn);
+  filtHum.push(hn);
+  filtDist.push(dn);
+  if (filtTemp.length > FSIZE) filtTemp.shift();
+  if (filtHum.length > FSIZE) filtHum.shift();
+  if (filtDist.length > FSIZE) filtDist.shift();
+
+  document.getElementById('vt').textContent = t.toFixed(1) + ' C';
+  document.getElementById('vh').textContent = h.toFixed(1) + ' %';
+  document.getElementById('vd').textContent = d.toFixed(0) + ' cm';
+
+  document.getElementById('at').textContent = adcVal(tn, -20, 120);
+  document.getElementById('ah').textContent = adcVal(hn, 0, 100);
+  document.getElementById('ad').textContent = adcVal(dn, 2, 400);
+
+  document.getElementById('rt').textContent = tn.toFixed(1);
+  document.getElementById('rh').textContent = hn.toFixed(1);
+  document.getElementById('rd').textContent = dn.toFixed(0);
+
+  document.getElementById('ft').textContent = avg(filtTemp).toFixed(1);
+  document.getElementById('fh').textContent = avg(filtHum).toFixed(1);
+  document.getElementById('fd').textContent = avg(filtDist).toFixed(1);
+}
+
+// ================= MODBUS =================
+var mbRegs = [100, 500, 0, 3000, 1];
+
+function CRC16(buf) {
+  var crc = 0xFFFF;
+  for (var i = 0; i < buf.length; i++) {
+    crc ^= buf[i];
+    for (var j = 0; j < 8; j++) {
+      crc = (crc & 1) ? ((crc >> 1) ^ 0xA001) : (crc >> 1);
+    }
+  }
+  return crc;
+}
+function toHex(arr) {
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    out.push(arr[i].toString(16).toUpperCase().padStart(2, '0'));
+  }
+  return out.join(' ');
+}
+
+function sendMb() {
+  var addr = 0;
+  var qty = 5;
+  var req = [0x01, 0x03, (addr >> 8) & 0xFF, addr & 0xFF, (qty >> 8) & 0xFF, qty & 0xFF];
+  var crc = CRC16(req);
+  req.push(crc & 0xFF, (crc >> 8) & 0xFF);
+
+  var resp = [0x01, 0x03, qty * 2];
+  for (var i = 0; i < qty; i++) {
+    var v = mbRegs[addr + i] || 0;
+    resp.push((v >> 8) & 0xFF, v & 0xFF);
+  }
+  var crc2 = CRC16(resp);
+  resp.push(crc2 & 0xFF, (crc2 >> 8) & 0xFF);
+
+  document.getElementById('reqOut').textContent = toHex(req);
+  document.getElementById('respOut').textContent = toHex(resp);
+  document.getElementById('crcOut').textContent = '0x' + crc.toString(16).toUpperCase().padStart(4, '0');
+
+  var now = new Date().toLocaleTimeString();
+  var log = document.getElementById('mbLog');
+  log.textContent += '[' + now + '] TX: ' + toHex(req) + ' | RX: ' + toHex(resp) + '\n';
+  log.scrollTop = log.scrollHeight;
+}
+
+function clearMbLog() {
+  document.getElementById('mbLog').textContent = 'Esperando transaccion...';
+}
+
+// ================= DASHBOARD =================
+var dashRun = true;
+var dashInt = null;
+var dashTempHist = [];
+
+function rand(min, max) {
+  return Math.random() * (max - min) + min;
+}
+
+function updateDashSim() {
+  if (!dashRun) return;
+  var t = rand(22, 28) + Math.sin(Date.now() / 5000) * 3;
+  var h = rand(45, 65);
+  var p = 1013 + rand(-5, 5);
+  var v = rand(0.5, 4.5);
+
+  document.getElementById('gT').textContent = t.toFixed(1);
+  document.getElementById('gH').textContent = h.toFixed(1);
+  document.getElementById('gP').textContent = p.toFixed(0);
+  document.getElementById('gV').textContent = v.toFixed(2);
+
+  var alarm = '';
+  if (t > 30) alarm += 'TEMPERATURA ALTA ';
+  if (v > 4.0) alarm += 'VIBRACION EXCESIVA';
+  var alarmBox = document.getElementById('dashAlarm');
+  if (alarm) {
+    alarmBox.textContent = alarm;
+    alarmBox.style.color = '#da3633';
+  } else {
+    alarmBox.textContent = 'Sistema OK - Sin alarmas activas';
+    alarmBox.style.color = '#238636';
+  }
+
+  dashTempHist.push(t);
+  if (dashTempHist.length > 10) dashTempHist.shift();
+
+  var bars = document.getElementById('dashBars');
+  bars.innerHTML = '';
+  for (var i = 0; i < dashTempHist.length; i++) {
+    var bar = document.createElement('div');
+    bar.style.flex = '1';
+    bar.style.background = '#58a6ff';
+    bar.style.borderRadius = '3px 3px 0 0';
+    bar.style.minHeight = '4px';
+    var pct = ((dashTempHist[i] - 15) / 20) * 100;
+    bar.style.height = Math.max(4, pct) + '%';
+    if (i === dashTempHist.length - 1) bar.style.background = '#fff';
+    bars.appendChild(bar);
+  }
+}
+
+function toggleDashSim() {
+  dashRun = !dashRun;
+  document.getElementById('dashBtn').textContent = dashRun ? 'Pausar' : 'Reanudar';
+}
+function resetDashSim() {
+  dashTempHist = [];
+  updateDashSim();
+}
+
+// ================= INICIALIZACION =================
+window.onload = function() {
+  try {
+    updateSim();
+    for (var i = 0; i < 10; i++) updateDashSim();
+    dashInt = setInterval(updateDashSim, 1000);
+  } catch (e) {
+    console.log('Error init: ' + e.message);
+  }
+};
+</script>
+
+</body>
+</html>
